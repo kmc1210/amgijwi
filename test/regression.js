@@ -57,6 +57,8 @@ const LEGACY = {
   /* 이름을 묻는 창(nick.js)은 처음 한 번 뜬다. 다른 검사들 위에 떠서 가리지 않게 여기서는 이미 본 것으로 해 둔다.
      그 창 자체는 "내 이름" 검사에서 따로 연다 */
   await page.waitForFunction(() => typeof markHint === "function" && typeof data !== "undefined");
+  /* 다운로드 100번 선물(12/31 까지)은 홈을 그릴 때마다 치즈 · 말풍선을 바꿔 다른 검사를 흔든다. 끄고, 그 검사(6-10q2)에서만 켠다 */
+  await page.evaluate(() => { window.__dl100Due = dl100Due; dl100Due = () => false; });
   /* 설정은 다섯 묶음으로 나뉘어 있다. 칸 하나하나를 보는 검사들을 위해 묶지 않고 펼쳐 둔다. 묶음 자체는 "설정 묶음" 검사에서 따로 본다 */
   await page.evaluate(() => { markHint("nick"); window.__amgijwiSetAll = true; });
   await page.waitForTimeout(400);
@@ -4102,6 +4104,32 @@ const LEGACY = {
     eq("닫으면 장면 창 · 그림을 모두 놓아준다", r.closedAfter, [false, false]);
   }
 
+  // ── 6-10q2. 1.5.7 다운로드 100번 선물 ─────────────────────────
+  {
+    const r = await page.evaluate(async () => {
+      const r = {};
+      const backup = JSON.stringify(data);
+      document.documentElement.classList.add("dot");
+      dl100Due = window.__dl100Due;
+      markHint("closet"); data.closet.dl100 = ""; data.closet.cheese = 7;
+      r.after = [dl100Home("2027-01-01"), data.closet.cheese];
+      r.give = [dl100Home("2026-12-31"), data.closet.cheese, data.closet.dl100];
+      r.again = [dl100Home("2026-12-20"), data.closet.cheese];
+      const bk = JSON.parse(backupJSON()); bk.data.closet.dl100 = ""; applyBackup(JSON.stringify(bk), true);
+      r.restore = [data.closet.dl100, dl100Home("2026-12-20")];
+      r.clean = [cleanCloset({dl100: "x"}).dl100, cleanCloset({dl100: "1"}).dl100];
+      clearTimeout(dl100T); homeSayList.length = 0; dl100Due = () => false;
+      document.documentElement.classList.remove("dot");
+      data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); go("home");
+      return r;
+    });
+    eq("1월부터는 없다", r.after, [false, 7]);
+    eq("12월 31일까지 치즈 100개, 받은 기록", r.give, [true, 107, "1"]);
+    eq("한 번만", r.again, [false, 107]);
+    eq("받기 전 백업을 되살려도 다시 안 준다", r.restore, ["1", false]);
+    eq("기록 거르기", r.clean, ["", "1"]);
+  }
+
   // ── 6-10s. 1.5 업데이트 고마워 치즈 ──────────────────────────
   {
     const r = await page.evaluate(async () => {
@@ -5059,6 +5087,25 @@ const LEGACY = {
       $('#bar-ing .bx-swb[data-c="#7DA06A"]').click(); $("#bar-iName").value = "시즌 말차 시럽"; $("#bar-iAdd").click();
       $("#bar-iName").value = "시즌 말차 시럽"; $("#bar-iAdd").click();
       r.ingAdd = [data.bar.ings.length, data.bar.ings[0].n, data.bar.ings[0].k, data.bar.ings[0].c, T.ingList("syrup").length, document.querySelectorAll("#bar-ing .bx-chip.mine").length];
+      // 기본 재료 고치기: 이름 · 색 → 고르기 창에 바뀐 이름, 숨기면 고르기 창에서 빠지고 마지막 하나는 못 숨긴다
+      document.querySelector('#bar-ing [data-e="syrup.vanilla"]').click(); await wait(20);
+      r.edOpen = [!!$("#bar-eName"), $("#bar-eName").value, !!$("#bar-eHide"), !$("#bar-eDel")];
+      $("#bar-eName").value = "우리 바닐라"; document.querySelector('#bar-ing [data-ec="#9CC7DE"]').click(); $("#bar-eName").value = "우리 바닐라"; $("#bar-eSave").click(); await wait(20);
+      r.edSave = [data.bar.mod["syrup.vanilla"].n, data.bar.mod["syrup.vanilla"].c, T.ingList("syrup")[0].n];
+      document.querySelector('#bar-ing [data-e="syrup.hazel"]').click(); await wait(20); $("#bar-eHide").click(); await wait(20);
+      r.edHide = [data.bar.mod["syrup.hazel"].h, document.querySelector('#bar-ing [data-e="syrup.hazel"]').classList.contains("off")];
+      ["shot.decaf", "shot.blonde"].forEach(id=>{ document.querySelector('#bar-ing [data-e="' + id + '"]').click(); $("#bar-eHide").click(); });
+      document.querySelector('#bar-ing [data-e="shot.esp"]').click(); await wait(20); $("#bar-eHide").click(); await wait(20);
+      r.edLast = [!!(data.bar.mod["shot.esp"] && data.bar.mod["shot.esp"].h), !!$("#bar-eHide")];
+      $("#bar-eX").click();
+      document.querySelector('#bar-ing [data-e="syrup.vanilla"]').click(); await wait(20); $("#bar-eReset").click(); await wait(20);
+      r.edReset = [!!data.bar.mod["syrup.vanilla"], T.ingList("syrup")[0].n];
+      // 내 재료 고치기
+      document.querySelector('#bar-ing .bx-chip.mine').click(); await wait(20);
+      $("#bar-eName").value = "말차 시럽"; $("#bar-eSave").click(); await wait(20);
+      r.edMine = data.bar.ings[0].n;
+      // 백업 거르기: 모르는 id · 이름이 원래와 같음은 버리고, 도구 재료를 다 숨기면 첫 재료는 보인다
+      r.modClean = T.cleanBar({v: 2, cards: [], ings: [], mod: {"nope": {n: "x"}, "milk.milk": {n: "우유"}, "jam.grape": {h: 1}, "jam.lemon": {h: 1}, "jam.yuzu": {h: 1, c: "#123456"}}}).mod;
       r.small = r.small.concat(small());
       // 백업: v2 는 따라가고 걸러진다, 옛 백업(v1 · 없음)이면 지금 것을 둔다
       const now = JSON.stringify(data.bar);
@@ -5070,7 +5117,7 @@ const LEGACY = {
       // 레시피 보내기에는 바 연습이 안 실린다
       r.pack = JSON.stringify(recipePack([data.drinks[0].id])).indexOf("cards") < 0 && JSON.stringify(recipePack([data.drinks[0].id])).indexOf("plan") < 0;
       openBar(data.drinks); await wait(100); T.openIng(); await wait(30);
-      document.querySelector("#bar-ing .bx-chip.mine").click();
+      document.querySelector("#bar-ing .bx-chip.mine").click(); $("#bar-eDel").click();
       r.ingDel = [data.bar.ings.length, T.ingList("syrup").length];
       barLeave();
       window.__amgijwiNative = undefined; delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
@@ -5109,6 +5156,13 @@ const LEGACY = {
     eq("연습하면 최고 점수 · 횟수가 남는다", r.best, ["number", 1]);
     eq("재료 탭: 매장 재료를 더할 수 있는 도구 13개", r.ing, ["ing", 13]);
     eq("매장 재료를 더하면 그 도구의 재료가 된다(같은 이름은 한 번)", r.ingAdd, [1, "시즌 말차 시럽", "syrup", "#7DA06A", 5, 1]);
+    eq("기본 재료를 누르면 고치는 칸(숨기기는 있고 지우기는 없다)", r.edOpen, [true, "바닐라 시럽", true, true]);
+    eq("기본 재료 이름 · 색 바꾸기", r.edSave, ["우리 바닐라", "#9CC7DE", "우리 바닐라"]);
+    eq("기본 재료 숨기기", r.edHide, [1, true]);
+    eq("도구의 마지막 재료는 숨기지 않는다", r.edLast, [false, true]);
+    eq("원래대로", r.edReset, [false, "바닐라 시럽"]);
+    eq("내 재료 이름 고치기", r.edMine, "말차 시럽");
+    eq("고침 거르기: 모르는 재료 · 원래와 같은 이름은 버리고, 다 숨기면 첫 재료는 보인다", r.modClean, {"jam.lemon": {h: 1}, "jam.yuzu": {c: "#123456", h: 1}});
     ok("백업 복원: 음료 카드 · 재료가 따라오고 깨진 카드는 걸러진다", r.restore);
     ok("옛 백업(내 도구 v1 · 바 없음)을 되살려도 지금 음료 카드는 둔다", r.restoreOld);
     ok("레시피 보내기에는 음료 카드가 안 실린다", r.pack);
