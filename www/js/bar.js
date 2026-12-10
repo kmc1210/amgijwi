@@ -106,7 +106,8 @@ function ingList(k){
 /* 고르기 창에 나오는 재료 — 숨긴 기본 재료는 빼되, 연습 중인 카드가 쓰는 재료는 둔다(정답을 고를 수 있게) */
 function pickList(k){
   const all = ingList(k), used = {};
-  if(CARD && view === "prac") CARD.steps.forEach(a=>{ if(a.k === k) used[ingKey(a)] = 1; });
+  /* 외워서 연습에서 이 카드 재료만 다시 보이면 정답이 새므로, 내 음료 카드 어디선가 쓰는 재료는 모두 둔다 */
+  if(CARD && view === "prac") cards().concat([CARD]).forEach(c=>c.steps.forEach(a=>{ if(a.k === k) used[ingKey(a)] = 1; }));
   const l = all.filter(x=>!x.h || used[x.id]);
   return l.length ? l : all;
 }
@@ -162,8 +163,6 @@ function cleanBar(b){
   });
   const ids = {};
   (Array.isArray(b.cards) ? b.cards : []).forEach(c=>{ const v = cleanCard(c); if(v && !ids[v.id] && cs.length < MAX_CARDS){ ids[v.id] = 1; cs.push(v); } });
-  /* 지운 매장 재료를 가리키던 단계는 그 도구의 첫 재료로(고를 수 없는 재료가 정답으로 남지 않게) */
-  cs.forEach(c=>c.steps.forEach(a=>{ if(a.i && /^u/.test(a.i) && !ings.some(x=>x.id === a.i && x.k === a.k)) delete a.i; }));
   /* 기본 재료 고침: 있는 기본 재료만, 이름 20자 · 색 #rrggbb · 숨김 표시. 도구마다 하나는 보이게 */
   const mod = {};
   if(b.mod && typeof b.mod === "object") Object.keys(ING_BASE).forEach(k=>{
@@ -178,6 +177,12 @@ function cleanBar(b){
     if(ING_BASE[k].every(x=>mod[x[0]] && mod[x[0]].h) && !ings.some(y=>y.k === k)) delete mod[ING_BASE[k][0][0]].h;
   });
   Object.keys(mod).forEach(id=>{ if(!Object.keys(mod[id]).length) delete mod[id]; });
+  /* 지운 매장 재료를 가리키던 단계는 그 도구의 처음 보이는 재료로(고를 수 없는 재료가 정답으로 남지 않게) */
+  cs.forEach(c=>c.steps.forEach(a=>{
+    if(!a.i || !/^u/.test(a.i) || ings.some(x=>x.id === a.i && x.k === a.k)) return;
+    const vis = (ING_BASE[a.k] || []).filter(x=>!(mod[x[0]] && mod[x[0]].h))[0];
+    if(vis) a.i = vis[0]; else delete a.i;
+  }));
   /* 비어도 {v:2} 로 둔다 — 다 지운 기기의 백업을 되살리면 다른 기기의 카드도 비워져야 해서(옛 백업과 구별) */
   const out = {v:2, cards:cs, ings:ings};
   if(Object.keys(mod).length) out.mod = mod;
@@ -707,13 +712,13 @@ function rowStep(o){
 function renderTidy(){
   const el = B("tidy"), M = tidyMeta;
   const rows = tidyRows.map((o, i)=>{
-    const d = T[o.k], multi = !NOAMT[o.k] && ingList(o.k).length > 1;
+    const d = T[o.k], cur0 = o.i || ingList(o.k)[0].id, tl = ingList(o.k).filter(x=>!x.h || x.id === cur0), multi = !NOAMT[o.k] && tl.length > 1;
     const top = '<div class="bx-ttop">' + draw(ICON[o.k], IP) + '<span class="bx-selwrap"><select class="bx-inp" data-i="' + i + '" data-f="k" aria-label="도구">' + ORDER.map(k=>'<option value="' + k + '"' + (k === o.k ? " selected" : "") + '>' + esc(nm(k)) + '</option>').join("") + '</select></span>' +
       '<button class="bx-mini" data-i="' + i + '" data-m="-1"' + (i ? "" : " disabled") + ' aria-label="위로">▲</button><button class="bx-mini" data-i="' + i + '" data-m="1"' + (i < tidyRows.length - 1 ? "" : " disabled") + ' aria-label="아래로">▼</button><button class="bx-mini del" data-i="' + i + '" data-m="x" aria-label="지우기">✕</button></div>';
     let inner = "";
     if(o.k === "hand") inner = '<div class="bx-f one"><input class="bx-inp" data-i="' + i + '" data-f="text" value="' + esc(o.text) + '" placeholder="예: 자몽 슬라이스 올리기" maxlength="60"></div>';
     else if(!NOAMT[o.k]){
-      const ingSel = multi ? '<span class="bx-selwrap"><select class="bx-inp" data-i="' + i + '" data-f="i" aria-label="재료">' + ingList(o.k).filter(x=>!x.h || x.id === (o.i || ingList(o.k)[0].id)).map(x=>'<option value="' + esc(x.id) + '"' + ((o.i || ingList(o.k)[0].id) === x.id ? " selected" : "") + '>' + esc(x.n) + '</option>').join("") + '</select></span>' : '<span class="bx-fixed">' + esc(ingName(o)) + '</span>';
+      const ingSel = multi ? '<span class="bx-selwrap"><select class="bx-inp" data-i="' + i + '" data-f="i" aria-label="재료">' + tl.map(x=>'<option value="' + esc(x.id) + '"' + (cur0 === x.id ? " selected" : "") + '>' + esc(x.n) + '</option>').join("") + '</select></span>' : '<span class="bx-fixed">' + esc(ingName(o)) + '</span>';
       let opts = Object.keys(d.u).map(u=>'<option value="u:' + u + '"' + (!o.fill && o.u === u ? " selected" : "") + '>' + u + '</option>').join("");
       if(d.fill) opts += '<optgroup label="컵 높이">' + FILLS.map(f=>'<option value="f:' + f[0] + '"' + (o.fill === f[0] ? " selected" : "") + '>' + f[0] + '</option>').join("") + '</optgroup>';
       const numIn = o.k === "shot"
@@ -841,7 +846,7 @@ function renderIng(){
       return '<div class="bx-grow"><div class="bx-gtop">' + draw(ICON[k], IP) + '<span class="bx-gname">' + esc(nm(k)) + '</span></div><div class="bx-chips">' +
         l.map(x=>{
           const cls = "bx-chip" + (x.mine ? " mine" : "") + (x.h ? " off" : "") + (ed && ed.id === x.id ? " sel" : ""), inner = '<i class="bx-sw" style="background:' + x.c + '"></i>' + esc(x.n) + (x.h ? " (숨김)" : "");
-          return editable(k) ? '<button class="' + cls + '" data-e="' + esc(x.id) + '" data-k="' + k + '" aria-label="' + esc(x.n) + ' 고치기">' + inner + '</button>' : '<span class="' + cls + '">' + inner + '</span>';
+          return editable(k) && (x.mine || x.base) ? '<button class="' + cls + '" data-e="' + esc(x.id) + '" data-k="' + k + '" aria-label="' + esc(x.n) + ' 고치기">' + inner + '</button>' : '<span class="' + cls + '">' + inner + '</span>';
         }).join("") + '</div>' + (ed ? ingEditor(ed) : "") + '</div>';
     }).join("") + '</div>' +
     (userIngs().length < MAX_INGS ? '<div class="bx-lab2">매장 재료 더하기</div><div class="bx-gcard bx-gnew"><input class="bx-inp" id="bar-iName" placeholder="재료 이름 (예: 시즌 말차 시럽)" maxlength="20">' +
@@ -870,7 +875,7 @@ function renderIng(){
     };
     if(B("eDel")) B("eDel").onclick = ()=>{
       const s = storeCopy(); s.ings = s.ings.filter(y=>y.id !== x.id); saveStore(s);
-      done('"' + x.n + '"을 지웠어요. 쓰던 음료에서는 ' + ingList(k)[0].n + '(으)로 바뀌어요');
+      done('"' + x.n + '"을 지웠어요. 쓰던 음료에서는 ' + pickList(k)[0].n + '(으)로 바뀌어요');
     };
     if(B("eHide")) B("eHide").onclick = ()=>{
       if(!x.h && ingList(k).filter(y=>!y.h).length <= 1){ toast("재료 하나는 남겨 둬야 해요"); return; }
@@ -879,6 +884,7 @@ function renderIng(){
       s.mod[x.id] = m; saveStore(s); done(x.h ? '"' + x.n + '"을 다시 보여요' : '"' + x.n + '"을 숨겼어요');
     };
     if(B("eReset")) B("eReset").onclick = ()=>{
+      if(ingList(k).some(y=>y.id !== x.id && y.n === x.base)){ toast("같은 이름(" + x.base + ")의 재료가 있어요. 그 재료 이름부터 바꿔 주세요"); return; }
       const s = storeCopy(), m = s.mod[x.id] || {}; delete m.n; delete m.c; s.mod[x.id] = m; saveStore(s);
       done('"' + x.base + '"(으)로 되돌렸어요');
     };

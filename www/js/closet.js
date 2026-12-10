@@ -701,7 +701,7 @@ function restoreCloset(bk){
   if(now.todoDay === today) c.todoDay = today;
   if(now.adDay === today && (c.adDay !== today || c.adCount < now.adCount)){ c.adDay = today; c.adCount = now.adCount; }
   if(now.xmasGift > c.xmasGift) c.xmasGift = now.xmasGift;      // 올해 선물을 받았으면 예전 백업을 되살려도 다시 받지 않는다
-  if(now.dl100) c.dl100 = now.dl100;                             // 100번 기념 선물도 한 번만
+  if(now.dl100 && !c.dl100){ c.dl100 = now.dl100; c.cheese += DL100_CHEESE; }   // 100번 기념 선물은 한 번만 — 받기 전 백업을 되살리면 받은 치즈를 얹어 준다
   return c;
 }
 
@@ -770,7 +770,7 @@ let homeSayList = [], homeSayT = null;
 function homeSay(said){ if(said) homeSayList.push(said); }
 function homeSayFlush(){
   clearTimeout(homeSayT);
-  if(!homeSayList.length || bdayHidden()) return;
+  if(!homeSayList.length || bdayHidden() || $("#sheet").classList.contains("on")) return;   // 시트(호외 등)를 닫으면 다시 부른다
   const since = Date.now() - bubbleSaidAt;
   if(since < 3500){ homeSayT = setTimeout(homeSayFlush, 3550 - since); return; }
   giftSay(homeSayList.shift());

@@ -4113,10 +4113,17 @@ const LEGACY = {
       dl100Due = window.__dl100Due;
       markHint("closet"); data.closet.dl100 = ""; data.closet.cheese = 7;
       r.after = [dl100Home("2027-01-01"), data.closet.cheese];
+      const bk = backupJSON();
       r.give = [dl100Home("2026-12-31"), data.closet.cheese, data.closet.dl100];
       r.again = [dl100Home("2026-12-20"), data.closet.cheese];
-      const bk = JSON.parse(backupJSON()); bk.data.closet.dl100 = ""; applyBackup(JSON.stringify(bk), true);
-      r.restore = [data.closet.dl100, dl100Home("2026-12-20")];
+      // 새 기기에서 선물을 받고 iCloud 확인 전: 선물 치즈만으로는 "쓰던 기기"가 되지 않는다
+      data.closet.dl100 = ""; data.closet.cheese = 0; const f0 = cloudLooksFresh();
+      data.closet.dl100 = "1"; data.closet.cheese = 100; const f1 = cloudLooksFresh();
+      data.closet.cheese = 101; r.fresh = [f0 === f1, cloudLooksFresh()];
+      data.closet.cheese = 107;
+      // 받기 전 백업을 되살리면 선물 치즈를 얹고 다시 주지는 않는다
+      applyBackup(bk, true);
+      r.restore = [data.closet.dl100, data.closet.cheese, dl100Home("2026-12-20")];
       r.clean = [cleanCloset({dl100: "x"}).dl100, cleanCloset({dl100: "1"}).dl100];
       clearTimeout(dl100T); homeSayList.length = 0; dl100Due = () => false;
       document.documentElement.classList.remove("dot");
@@ -4126,7 +4133,8 @@ const LEGACY = {
     eq("1월부터는 없다", r.after, [false, 7]);
     eq("12월 31일까지 치즈 100개, 받은 기록", r.give, [true, 107, "1"]);
     eq("한 번만", r.again, [false, 107]);
-    eq("받기 전 백업을 되살려도 다시 안 준다", r.restore, ["1", false]);
+    eq("선물 치즈 100개만 있으면 iCloud 되살리기를 묻는 새 기기로 본다(더 있으면 쓰던 기기)", r.fresh, [true, false]);
+    eq("받기 전 백업을 되살리면 선물 치즈를 얹고 다시 주지는 않는다", r.restore, ["1", 107, false]);
     eq("기록 거르기", r.clean, ["", "1"]);
   }
 
@@ -5128,7 +5136,7 @@ const LEGACY = {
     eq("옛 내 도구 · 빈 값은 버리고, 깨진 카드 · 겹친 재료 · 첫 단계와 빠진 단계 뒤 묶음은 걸러진다", r.clean, [undefined, undefined,
       {v: 2, cards: [{id: "c1", name: "라떼", temp: "ICE", cup: "16oz", steps: [{k: "milk", i: "milk.oat", f: 0.45, lab: "1번 선"}, {k: "lid"}]}], ings: [{id: "u1", n: "말차 시럽", k: "syrup", c: "#7DA06A"}]}]);
     eq("단계 거르기: 빈 손으로 · 모르는 도구 · 모르는 단위 · 빠진 단계 뒤 묶음 표시는 떼기", r.steps, [{k: "hand", text: "손으로"}, {k: "water", t: 100, u: "ml"}, {k: "stir", w: 1}, {k: "lid"}]);
-    eq("지운 매장 재료를 가리키던 단계는 첫 재료로", r.goneIng, {k: "syrup", t: 1, u: "펌프"});
+    eq("지운 매장 재료를 가리키던 단계는 처음 보이는 재료로", r.goneIng, {k: "syrup", i: "syrup.vanilla", t: 1, u: "펌프"});
     eq("채점: 완벽 · 묶음 안 순서는 상관없음 · 틀린 재료 · 순서 · 빠짐 · 더 넣음 · 양과 추출", r.grade, [
       [100, "000,000,000,000", 0], [100, "000,000,000,000", 0], [92, "000,200,000,000", 0], [92, "000,000,000,002", 0], [75, "000,000,000,222", 0], [95, "000,000,000,000", 1], [92, "000,010,000,010", 0], [92, "000,200,000,000", 0]]);
     eq("만든 높이는 가까운 이름으로(±4%)", r.snap, ["1번 선", "가득", null, "8부"]);
