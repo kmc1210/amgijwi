@@ -91,15 +91,24 @@ const ING_OK = ["shot","water","hot","cold","milk","steam","soda","syrup","sauce
 const PAL = ["#F7F3EA","#E9C98A","#C9873A","#B07A45","#7A4A2A","#5A3420","#E07A8A","#F08A6A","#F2D35E","#7DA06A","#9CC7DE","#B9A3D6"];
 const MAX_INGS = 40, MAX_CARDS = 200, MAX_STEPS = 40;
 function store(){ return (typeof data !== "undefined" && data && data.bar && data.bar.v === 2) ? data.bar : {v:2, cards:[], ings:[]}; }
+function mods(){ return store().mod || {}; }   // 기본 재료 고침 {id:{n?, c?, h?}} — 이름 · 색 바꾸기, 숨기기
 function cards(){ return store().cards; }
 function userIngs(){ return store().ings; }
 function nm(k){ return T[k] ? T[k].n : k; }
 /* 이 도구의 재료들(기본 + 매장). 기본 재료가 없는 도구는 도구 자체 하나 */
 function ingList(k){
-  const base = (ING_BASE[k] || []).map(x=>({id:x[0], n:x[1], c:x[2], k:k}));
+  const M = mods();
+  const base = (ING_BASE[k] || []).map(x=>{ const m = M[x[0]] || {}, o = {id:x[0], n:m.n || x[1], c:m.c || x[2], k:k, base:x[1], baseC:x[2]}; if(m.h) o.h = true; return o; });
   const mine = userIngs().filter(x=>x.k === k).map(x=>({id:x.id, n:x.n, c:x.c, k:k, mine:true}));
   if(!base.length) base.push({id:k, n:T[k].n, c:T[k].col || "#FFFFFF", k:k});
   return base.concat(mine);
+}
+/* 고르기 창에 나오는 재료 — 숨긴 기본 재료는 빼되, 연습 중인 카드가 쓰는 재료는 둔다(정답을 고를 수 있게) */
+function pickList(k){
+  const all = ingList(k), used = {};
+  if(CARD && view === "prac") CARD.steps.forEach(a=>{ if(a.k === k) used[ingKey(a)] = 1; });
+  const l = all.filter(x=>!x.h || used[x.id]);
+  return l.length ? l : all;
 }
 function ingOf(id, k){ if(!id) return ingList(k)[0]; const l = ingList(k); return l.filter(x=>x.id === id)[0] || null; }
 function ingName(a){ const x = ingOf(a.i, a.k); return x ? x.n : nm(a.k); }
@@ -155,11 +164,27 @@ function cleanBar(b){
   (Array.isArray(b.cards) ? b.cards : []).forEach(c=>{ const v = cleanCard(c); if(v && !ids[v.id] && cs.length < MAX_CARDS){ ids[v.id] = 1; cs.push(v); } });
   /* 지운 매장 재료를 가리키던 단계는 그 도구의 첫 재료로(고를 수 없는 재료가 정답으로 남지 않게) */
   cs.forEach(c=>c.steps.forEach(a=>{ if(a.i && /^u/.test(a.i) && !ings.some(x=>x.id === a.i && x.k === a.k)) delete a.i; }));
+  /* 기본 재료 고침: 있는 기본 재료만, 이름 20자 · 색 #rrggbb · 숨김 표시. 도구마다 하나는 보이게 */
+  const mod = {};
+  if(b.mod && typeof b.mod === "object") Object.keys(ING_BASE).forEach(k=>{
+    ING_BASE[k].forEach(x=>{
+      const m = b.mod[x[0]]; if(!m || typeof m !== "object") return;
+      const o = {}, n = txt(m.n, 20);
+      if(n && n !== x[1]) o.n = n;
+      if(/^#[0-9a-f]{6}$/i.test(m.c) && m.c.toLowerCase() !== x[2].toLowerCase()) o.c = m.c;
+      if(m.h) o.h = 1;
+      if(Object.keys(o).length) mod[x[0]] = o;
+    });
+    if(ING_BASE[k].every(x=>mod[x[0]] && mod[x[0]].h) && !ings.some(y=>y.k === k)) delete mod[ING_BASE[k][0][0]].h;
+  });
+  Object.keys(mod).forEach(id=>{ if(!Object.keys(mod[id]).length) delete mod[id]; });
   /* 비어도 {v:2} 로 둔다 — 다 지운 기기의 백업을 되살리면 다른 기기의 카드도 비워져야 해서(옛 백업과 구별) */
-  return {v:2, cards:cs, ings:ings};
+  const out = {v:2, cards:cs, ings:ings};
+  if(Object.keys(mod).length) out.mod = mod;
+  return out;
 }
 function saveStore(s){ data.bar = cleanBar(s); persist(); }
-function storeCopy(){ const s = store(); return {v:2, cards:JSON.parse(JSON.stringify(s.cards)), ings:JSON.parse(JSON.stringify(s.ings))}; }
+function storeCopy(){ const s = store(); return {v:2, cards:JSON.parse(JSON.stringify(s.cards)), ings:JSON.parse(JSON.stringify(s.ings)), mod:JSON.parse(JSON.stringify(s.mod || {}))}; }
 
 /* ───── 상태 ───── */
 let RECIPES = [], view = "list", mode = "see";
@@ -408,7 +433,7 @@ function down(btn, e){
   const k = btn.dataset.k, d = T[k];
   if(view !== "make" && view !== "prac") return;
   if(e.target && e.target.closest && e.target.closest(".bx-ich")){ openPicker(k); return; }
-  const multi = !NOAMT[k] && ingList(k).length > 1, iNow = NOAMT[k] ? undefined : (armed[k] || (multi ? undefined : ingList(k)[0].id));
+  const multi = !NOAMT[k] && pickList(k).length > 1, iNow = NOAMT[k] ? undefined : (armed[k] || (multi ? undefined : pickList(k)[0].id));
   /* 보며 연습: 차례가 아닌 도구는 막는다(이어 붓기는 된다) */
   if(view === "prac" && mode === "see" && !(iNow && contOf(k, iNow)) && !expectFor(k)){
     const nx = nextSteps()[0];
@@ -477,7 +502,7 @@ function openPicker(k){
   const ex = view === "prac" && mode === "see" ? expectFor(k) : null;
   const h = B("hand");
   h.innerHTML = '<div class="bx-pickr"><div class="bx-pkh">' + draw(ICON[k], IP) + '<b>' + esc(nm(k)) + ' — 무엇을 넣을까요?</b><button class="bx-mini" id="bar-pkX" aria-label="닫기">✕</button></div><div class="bx-ings">' +
-    ingList(k).map(x=>'<button class="bx-ingb' + (armed[k] === x.id ? " on" : "") + (ex && sameIng(ex, {k:k, i:x.id}) ? " glow" : "") + (x.mine ? " mine" : "") + '" data-id="' + esc(x.id) + '"><i class="bx-sw" style="background:' + x.c + '"></i>' + esc(x.n) + '</button>').join("") + '</div></div>';
+    pickList(k).map(x=>'<button class="bx-ingb' + (armed[k] === x.id ? " on" : "") + (ex && sameIng(ex, {k:k, i:x.id}) ? " glow" : "") + (x.mine ? " mine" : "") + '" data-id="' + esc(x.id) + '"><i class="bx-sw" style="background:' + x.c + '"></i>' + esc(x.n) + '</button>').join("") + '</div></div>';
   h.querySelectorAll(".bx-ingb").forEach(b=>{ b.onclick = ()=>{ armed[k] = b.dataset.id; haptic("selection"); closePicker(); renderTools(); say(ingOf(armed[k], k).n + "! 꾹 눌러 넣어 주츄"); }; });
   B("pkX").onclick = closePicker;
 }
@@ -534,7 +559,7 @@ function freeHand(){
 /* ───── 만들기 · 연습 화면 ───── */
 function renderTools(){
   B("tools").innerHTML = ORDER.map(k=>{
-    const multi = !NOAMT[k] && ingList(k).length > 1, cur = multi && armed[k] ? ingOf(armed[k], k) : null;
+    const multi = !NOAMT[k] && pickList(k).length > 1, cur = multi && armed[k] ? ingOf(armed[k], k) : null;
     return '<button class="bx-tool" data-k="' + k + '">' + draw(ICON[k], IP) + '<span>' + esc(nm(k)) + '</span><small>' + esc(cur ? cur.n : multi ? "고르기" : T[k].sub) + '</small>' + (multi ? '<i class="bx-ich" aria-label="재료 바꾸기">▾</i>' : "") + '</button>';
   }).join("");
   B("tools").querySelectorAll(".bx-tool").forEach(b=>{
@@ -688,7 +713,7 @@ function renderTidy(){
     let inner = "";
     if(o.k === "hand") inner = '<div class="bx-f one"><input class="bx-inp" data-i="' + i + '" data-f="text" value="' + esc(o.text) + '" placeholder="예: 자몽 슬라이스 올리기" maxlength="60"></div>';
     else if(!NOAMT[o.k]){
-      const ingSel = multi ? '<span class="bx-selwrap"><select class="bx-inp" data-i="' + i + '" data-f="i" aria-label="재료">' + ingList(o.k).map(x=>'<option value="' + esc(x.id) + '"' + ((o.i || ingList(o.k)[0].id) === x.id ? " selected" : "") + '>' + esc(x.n) + '</option>').join("") + '</select></span>' : '<span class="bx-fixed">' + esc(ingName(o)) + '</span>';
+      const ingSel = multi ? '<span class="bx-selwrap"><select class="bx-inp" data-i="' + i + '" data-f="i" aria-label="재료">' + ingList(o.k).filter(x=>!x.h || x.id === (o.i || ingList(o.k)[0].id)).map(x=>'<option value="' + esc(x.id) + '"' + ((o.i || ingList(o.k)[0].id) === x.id ? " selected" : "") + '>' + esc(x.n) + '</option>').join("") + '</select></span>' : '<span class="bx-fixed">' + esc(ingName(o)) + '</span>';
       let opts = Object.keys(d.u).map(u=>'<option value="u:' + u + '"' + (!o.fill && o.u === u ? " selected" : "") + '>' + u + '</option>').join("");
       if(d.fill) opts += '<optgroup label="컵 높이">' + FILLS.map(f=>'<option value="f:' + f[0] + '"' + (o.fill === f[0] ? " selected" : "") + '>' + f[0] + '</option>').join("") + '</optgroup>';
       const numIn = o.k === "shot"
@@ -789,24 +814,75 @@ function renderList(){
 }
 
 /* ───── 재료 ───── */
-let ingNew = {k:"syrup", c:PAL[1]};
+let ingNew = {k:"syrup", c:PAL[1]}, ingEd = null;     // 새 재료 칸, 고치는 중인 재료 {id, k, c}
 function openIng(){
-  stopTimers(); view = "ing"; setTabs("ing");
+  stopTimers(); view = "ing"; setTabs("ing"); ingEd = null;
   B("modeBox").hidden = B("re").hidden = true;
   B("name").textContent = "재료"; B("sub").textContent = "도구마다 넣는 재료";
   show("ing"); renderIng();
 }
+/* 재료 하나 고치는 칸 — 이름 · 색, 기본 재료는 숨기기 · 원래대로, 내 재료는 지우기 */
+function ingEditor(x){
+  const off = !!x.h, changed = !x.mine && (x.n !== x.base || x.c.toLowerCase() !== x.baseC.toLowerCase());
+  return '<div class="bx-iedit"><input class="bx-inp" id="bar-eName" maxlength="20" value="' + esc(x.n) + '" aria-label="재료 이름">' +
+    '<div class="bx-chips bx-pal">' + PAL.concat(x.mine || PAL.indexOf(x.baseC) >= 0 ? [] : [x.baseC]).map(c=>'<button class="bx-swb' + (c.toLowerCase() === ingEd.c.toLowerCase() ? " on" : "") + '" data-ec="' + c + '" style="background:' + c + '" aria-label="색 ' + c + '"></button>').join("") + '</div>' +
+    '<div class="bx-row bx-ebtns"><button class="bx-btn" id="bar-eSave">저장</button>' +
+    (x.mine ? '<button class="bx-btn ghost bx-del" id="bar-eDel">지우기</button>'
+            : '<button class="bx-btn ghost" id="bar-eHide">' + (off ? "다시 보이기" : "숨기기") + '</button>' + (changed ? '<button class="bx-btn ghost" id="bar-eReset">원래대로</button>' : "")) +
+    '<button class="bx-btn ghost" id="bar-eX">닫기</button></div>' +
+    (x.mine ? "" : '<p class="bx-sm">기본 재료: ' + esc(x.base) + (off ? ' · 숨기면 고르기 창에 안 나와요(이 재료를 쓰는 음료 카드는 연습할 때 그대로 나와요)' : "") + '</p>') + '</div>';
+}
 function renderIng(){
   const el = B("ing");
-  el.innerHTML = '<p class="bx-tsub">도구(어떻게 넣나) 아래 재료(무엇을)가 있어요. 재료가 둘 이상인 도구는 누를 때 재료부터 골라요. 점선은 내가 더한 매장 재료예요.</p>' +
-    '<div class="bx-gcard">' + ING_OK.map(k=>'<div class="bx-grow"><div class="bx-gtop">' + draw(ICON[k], IP) + '<span class="bx-gname">' + esc(nm(k)) + '</span></div><div class="bx-chips">' +
-      ingList(k).map(x=>x.mine ? '<button class="bx-chip mine" data-del="' + esc(x.id) + '" aria-label="' + esc(x.n) + ' 지우기"><i class="bx-sw" style="background:' + x.c + '"></i>' + esc(x.n) + ' ✕</button>' : '<span class="bx-chip"><i class="bx-sw" style="background:' + x.c + '"></i>' + esc(x.n) + '</span>').join("") + '</div></div>').join("") + '</div>' +
+  const editable = k=>!!ING_BASE[k] || userIngs().some(y=>y.k === k);
+  el.innerHTML = '<p class="bx-tsub">도구(어떻게 넣나) 아래 재료(무엇을)가 있어요. 재료를 누르면 이름 · 색을 바꾸거나, 안 쓰는 기본 재료를 숨길 수 있어요. 점선은 내가 더한 매장 재료예요.</p>' +
+    '<div class="bx-gcard">' + ING_OK.map(k=>{
+      const l = ingList(k), ed = ingEd && ingEd.k === k ? l.filter(x=>x.id === ingEd.id)[0] : null;
+      return '<div class="bx-grow"><div class="bx-gtop">' + draw(ICON[k], IP) + '<span class="bx-gname">' + esc(nm(k)) + '</span></div><div class="bx-chips">' +
+        l.map(x=>{
+          const cls = "bx-chip" + (x.mine ? " mine" : "") + (x.h ? " off" : "") + (ed && ed.id === x.id ? " sel" : ""), inner = '<i class="bx-sw" style="background:' + x.c + '"></i>' + esc(x.n) + (x.h ? " (숨김)" : "");
+          return editable(k) ? '<button class="' + cls + '" data-e="' + esc(x.id) + '" data-k="' + k + '" aria-label="' + esc(x.n) + ' 고치기">' + inner + '</button>' : '<span class="' + cls + '">' + inner + '</span>';
+        }).join("") + '</div>' + (ed ? ingEditor(ed) : "") + '</div>';
+    }).join("") + '</div>' +
     (userIngs().length < MAX_INGS ? '<div class="bx-lab2">매장 재료 더하기</div><div class="bx-gcard bx-gnew"><input class="bx-inp" id="bar-iName" placeholder="재료 이름 (예: 시즌 말차 시럽)" maxlength="20">' +
       '<div class="bx-row"><span class="bx-sm">넣는 도구</span><span class="bx-selwrap"><select class="bx-inp" id="bar-iK" aria-label="넣는 도구">' + ING_OK.map(k=>'<option value="' + k + '"' + (k === ingNew.k ? " selected" : "") + '>' + esc(nm(k)) + ' (' + esc(T[k].sub) + ')</option>').join("") + '</select></span></div>' +
       '<div class="bx-chips bx-pal">' + PAL.map(c=>'<button class="bx-swb' + (c === ingNew.c ? " on" : "") + '" data-c="' + c + '" style="background:' + c + '" aria-label="색 ' + c + '"></button>').join("") + '</div>' +
       '<button class="bx-btn" id="bar-iAdd">만들기</button></div>' : "") +
     '<div class="bx-rbtns"><button class="bx-btn ghost" id="bar-gGuide">안내 다시 보기</button></div>';
-  el.querySelectorAll("[data-del]").forEach(b=>{ b.onclick = ()=>{ const s = storeCopy(), x = s.ings.filter(y=>y.id === b.dataset.del)[0]; s.ings = s.ings.filter(y=>y.id !== b.dataset.del); saveStore(s); if(x){ delete armed[x.k]; toast('"' + x.n + '"을 지웠어요. 쓰던 음료에서는 ' + ingList(x.k)[0].n + '(으)로 바뀌어요'); } renderTools(); renderIng(); }; });
+  el.querySelectorAll("[data-e]").forEach(b=>{ b.onclick = ()=>{
+    const k = b.dataset.k, x = ingOf(b.dataset.e, k);
+    ingEd = ingEd && ingEd.id === b.dataset.e ? null : {id:x.id, k:k, c:x.c}; haptic("selection"); renderIng();
+    if(ingEd && B("eName")) B("eName").focus();
+  }; });
+  if(ingEd && B("eSave")){
+    const k = ingEd.k, x = ingOf(ingEd.id, k);
+    el.querySelectorAll("[data-ec]").forEach(b=>{ b.onclick = ()=>{ ingEd.c = b.dataset.ec; const v = B("eName").value; renderIng(); B("eName").value = v; }; });
+    const done = msg=>{ haptic("success"); toast(msg); ingEd = null; armedFix(k); renderTools(); renderIng(); };
+    B("eX").onclick = ()=>{ ingEd = null; renderIng(); };
+    B("eSave").onclick = ()=>{
+      const n = txt(B("eName").value, 20);
+      if(!n){ B("eName").focus(); return; }
+      if(ingList(k).some(y=>y.id !== x.id && y.n === n)){ toast("이미 있는 재료 이름이에요"); return; }
+      const s = storeCopy();
+      if(x.mine) s.ings.forEach(y=>{ if(y.id === x.id){ y.n = n; y.c = ingEd.c; } });
+      else{ const m = s.mod[x.id] || {}; m.n = n; m.c = ingEd.c; s.mod[x.id] = m; }
+      saveStore(s); done('"' + n + '"(으)로 고쳤어요');
+    };
+    if(B("eDel")) B("eDel").onclick = ()=>{
+      const s = storeCopy(); s.ings = s.ings.filter(y=>y.id !== x.id); saveStore(s);
+      done('"' + x.n + '"을 지웠어요. 쓰던 음료에서는 ' + ingList(k)[0].n + '(으)로 바뀌어요');
+    };
+    if(B("eHide")) B("eHide").onclick = ()=>{
+      if(!x.h && ingList(k).filter(y=>!y.h).length <= 1){ toast("재료 하나는 남겨 둬야 해요"); return; }
+      const s = storeCopy(), m = s.mod[x.id] || {};
+      if(x.h) delete m.h; else m.h = 1;
+      s.mod[x.id] = m; saveStore(s); done(x.h ? '"' + x.n + '"을 다시 보여요' : '"' + x.n + '"을 숨겼어요');
+    };
+    if(B("eReset")) B("eReset").onclick = ()=>{
+      const s = storeCopy(), m = s.mod[x.id] || {}; delete m.n; delete m.c; s.mod[x.id] = m; saveStore(s);
+      done('"' + x.base + '"(으)로 되돌렸어요');
+    };
+  }
   el.querySelectorAll("[data-c]").forEach(b=>{ b.onclick = ()=>{ ingNew.c = b.dataset.c; ingNew.k = B("iK").value; const v = B("iName").value; renderIng(); B("iName").value = v; }; });
   if(B("iK")) B("iK").onchange = function(){ ingNew.k = this.value; };
   if(B("iAdd")) B("iAdd").onclick = ()=>{
@@ -818,6 +894,8 @@ function renderIng(){
   };
   B("gGuide").onclick = openGuide;
 }
+/* 고른 재료가 숨겨지거나 지워졌으면 고른 것을 푼다 */
+function armedFix(k){ if(armed[k] && !pickList(k).some(x=>x.id === armed[k])) delete armed[k]; }
 
 /* ───── 처음 안내 세 장 (재료 탭의 "안내 다시 보기"로 또 본다) ───── */
 const GUIDE_KEY = "barGuide2";
@@ -825,7 +903,7 @@ let guideI = 0;
 const GUIDE = [
   ()=>'<h3>바에서 직접 만들어요</h3><div class="bx-gpic">' + draw(ICON.milk, IP) + draw(ICON.syrup, IP) + draw(ICON.shot, IP) + '</div><p>레시피를 옆에 펴 두고 도구를 꾹 눌러 한 잔을 만들면, 누른 순서대로 정답이 적혀요. 다듬어서 음료 카드로 저장해요.</p>',
   ()=>'<h3>재료 · 양 · 순서를 봐요</h3><ol class="bx-clist"><li><span class="bx-cn">1</span>' + draw(ICON.ice, IP) + '<span class="bx-cw"><b>얼음 가득</b></span><span class="bx-ca">○○○</span></li><li><span class="bx-cn">2</span>' + draw(ICON.syrup, IP) + '<span class="bx-cw"><b>바닐라 시럽 3펌프</b></span><span class="bx-ca">×○○</span></li><li><span class="bx-cn">3</span>' + draw(ICON.milk, IP) + '<span class="bx-cw"><b>우유 1번 선</b></span><span class="bx-ca">○△○</span></li></ol><p>음료 카드로 연습하면 단계마다 재료 · 양 · 순서를 따로 채점해요. "순서 상관없음"으로 묶은 단계는 순서를 안 따져요.</p>',
-  ()=>'<h3>매장 재료를 더해요</h3><p>재료 탭에서 우리 매장 재료를 이름 · 넣는 도구 · 색만 골라 더해요.</p><p class="bx-sm">내 음료 맨 끝의 예시 바닐라 라떼로 먼저 해 볼 수 있어요.</p>'];
+  ()=>'<h3>재료는 우리 매장대로</h3><p>재료 탭에서 기본 재료의 이름 · 색을 바꾸거나 안 쓰는 건 숨기고, 우리 매장 재료를 더해요.</p><p class="bx-sm">내 음료 맨 끝의 예시 바닐라 라떼로 먼저 해 볼 수 있어요.</p>'];
 function openGuide(){ guideI = 0; paintGuide(); B("guide").hidden = false; }
 /* 끝까지 넘기거나 건너뛰면 본 것으로 기억한다. 안내가 떠 있지 않았으면(화면을 그냥 떠날 때) 아무것도 남기지 않는다 */
 function closeGuide(){ const g = B("guide"); if(!g || g.hidden) return; g.hidden = true; if(data.hints.indexOf(GUIDE_KEY) < 0){ data.hints.push(GUIDE_KEY); persist(); } }

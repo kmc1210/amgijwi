@@ -1258,6 +1258,11 @@ html.dot #s-bar .bx-gw{padding:6px 0 2px 34px;display:grid;gap:6px;}
 html.dot #s-bar .bx-chips{display:flex;flex-wrap:wrap;gap:4px;}
 html.dot #s-bar .bx-chips .bx-chip{margin:0;cursor:default;color:var(--t1);}
 html.dot #s-bar .bx-chips button.bx-chip{cursor:pointer;font:inherit;font-family:"NeoDGM",monospace;font-size:16px;}
+html.dot #s-bar .bx-chips .bx-chip.off{opacity:.55;border-style:dotted;}
+html.dot #s-bar .bx-chips .bx-chip.sel{border-color:var(--acc);color:var(--acc);}
+html.dot #s-bar .bx-iedit{display:grid;gap:6px;margin-top:6px;padding:8px;border:2px solid var(--acc);background:var(--surface);}
+html.dot #s-bar .bx-iedit .bx-ebtns{flex-wrap:wrap;gap:4px;}
+html.dot #s-bar .bx-iedit .bx-btn{padding:5px 12px;}
 html.dot #s-bar .bx-gnew{display:grid;gap:6px;padding:8px 0;border-top:1px dashed var(--drop);}
 html.dot #s-bar .bx-gnew .bx-selwrap select{padding:4px 30px 4px 8px;}
 html.dot #s-bar .bx-gnew .bx-btn{padding:5px 12px;}
