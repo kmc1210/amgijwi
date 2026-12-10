@@ -5090,7 +5090,7 @@ const LEGACY = {
       r.best = [typeof data.bar.cards[0].best, data.bar.cards[0].n];
       // 재료: 매장 재료 더하기 → 펌프 재료 고르기에 나온다 · 지우기
       $("#bar-tIng").click(); await wait(50);
-      r.ing = [T.state().view, document.querySelectorAll("#bar-ing .bx-grow").length];
+      r.ing = [T.state().view, document.querySelectorAll("#bar-ing .bx-grow:not(.bx-gone)").length, document.querySelectorAll("#bar-ing .bx-gone .bx-chip").length];
       $("#bar-iName").value = "시즌 말차 시럽"; $("#bar-iK").value = "syrup"; $("#bar-iK").dispatchEvent(new Event("change"));
       $('#bar-ing .bx-swb[data-c="#7DA06A"]').click(); $("#bar-iName").value = "시즌 말차 시럽"; $("#bar-iAdd").click();
       $("#bar-iName").value = "시즌 말차 시럽"; $("#bar-iAdd").click();
@@ -5162,7 +5162,7 @@ const LEGACY = {
     eq("양이 비면 저장하지 않는다", r.empty, ["tidy", true]);
     eq("음료 카드로 저장 → 내 음료에서 골라진다", r.saved, ["list", 2, 1, "아메리카노", true, "ice,water,stir", 1, 2, "아메리카노"]);
     eq("연습하면 최고 점수 · 횟수가 남는다", r.best, ["number", 1]);
-    eq("재료 탭: 매장 재료를 더할 수 있는 도구 13개", r.ing, ["ing", 13]);
+    eq("재료 탭: 재료가 여럿인 도구 8줄 + 하나뿐인 도구 5개는 한 줄로(13개)", r.ing, ["ing", 8, 5]);
     eq("매장 재료를 더하면 그 도구의 재료가 된다(같은 이름은 한 번)", r.ingAdd, [1, "시즌 말차 시럽", "syrup", "#7DA06A", 5, 1]);
     eq("기본 재료를 누르면 고치는 칸(숨기기는 있고 지우기는 없다)", r.edOpen, [true, "바닐라 시럽", true, true]);
     eq("기본 재료 이름 · 색 바꾸기", r.edSave, ["우리 바닐라", "#9CC7DE", "우리 바닐라"]);

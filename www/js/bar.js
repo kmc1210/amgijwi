@@ -724,7 +724,7 @@ function renderTidy(){
       const numIn = o.k === "shot"
         ? '<span class="bx-selwrap"><select class="bx-inp" data-i="' + i + '" data-f="t" aria-label="샷 수">' + [1, 2, 3, 4].map(n=>'<option' + (+o.t === n ? " selected" : "") + '>' + n + '</option>').join("") + '</select></span>'
         : '<input class="bx-inp" type="number" min="0" step="any" inputmode="decimal" data-i="' + i + '" data-f="t" aria-label="양" value="' + (o.fill ? "" : esc(o.t)) + '"' + (o.fill ? " disabled" : "") + '>';
-      inner = '<div class="bx-f">' + ingSel + numIn + '<span class="bx-selwrap"><select class="bx-inp" data-i="' + i + '" data-f="u" aria-label="단위">' + opts + '</select></span></div>';
+      inner = '<div class="bx-f' + (o.fill && o.k !== "shot" ? " fill" : "") + '">' + ingSel + (o.fill && o.k !== "shot" ? "" : numIn) + '<span class="bx-selwrap"><select class="bx-inp" data-i="' + i + '" data-f="u" aria-label="단위">' + opts + '</select></span></div>';
       if(o.base != null && o.k !== "shot") inner += '<div class="bx-thint">만든 양 ' + fmt(o.base, d.base) + d.base + (o.frac != null ? " · 컵 " + Math.round(o.frac * 100) + "%" : "") + '</div>';
     }
     const wbtn = i ? '<button class="bx-wbtn' + (o.w ? " on" : "") + '" data-i="' + i + '" data-m="w">' + (o.w ? "⊂ 위와 순서 상관없음 ✓" : "⊂ 위와 순서 상관없음") + '</button>' : "";
@@ -737,7 +737,7 @@ function renderTidy(){
     '<p class="bx-tsub">순서는 ▲▼, 양은 칸에서 고쳐요. "위와 순서 상관없음"으로 묶은 단계끼리는 어느 쪽을 먼저 넣어도 맞아요.</p>' +
     '<div>' + rows + '</div><button class="bx-btn ghost bx-addrow" id="bar-tAdd">+ 단계 넣기</button>' +
     '<div class="bx-preview"><div class="bx-lab">연습 때 보이는 순서</div><ol>' + previewHTML() + '</ol></div>' +
-    '<div class="bx-rbtns"><button class="bx-btn ghost" id="bar-tBack">그만두기</button><button class="bx-btn ghost" id="bar-tRec">바에서 다시 만들기</button><button class="bx-btn" id="bar-tSave"' + (tidyRows.length ? "" : " disabled") + '>음료 카드로 저장</button></div>';
+    '<div class="bx-tfoot"><button class="bx-btn ghost" id="bar-tBack">그만두기</button><button class="bx-btn ghost" id="bar-tRec">바에서 다시 만들기</button><button class="bx-btn bx-wide" id="bar-tSave"' + (tidyRows.length ? "" : " disabled") + '>음료 카드로 저장</button></div>';
   el.querySelectorAll("[data-f]").forEach(inp=>{
     inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", ()=>{
       const o = tidyRows[+inp.dataset.i], f = inp.dataset.f, d = T[o.k];
@@ -841,19 +841,22 @@ function renderIng(){
   const el = B("ing");
   const editable = k=>!!ING_BASE[k] || userIngs().some(y=>y.k === k);
   el.innerHTML = '<p class="bx-tsub">도구(어떻게 넣나) 아래 재료(무엇을)가 있어요. 재료를 누르면 이름 · 색을 바꾸거나, 안 쓰는 기본 재료를 숨길 수 있어요. 점선은 내가 더한 매장 재료예요.</p>' +
-    '<div class="bx-gcard">' + ING_OK.map(k=>{
+    '<div class="bx-gcard">' + ING_OK.filter(k=>editable(k)).map(k=>{
       const l = ingList(k), ed = ingEd && ingEd.k === k ? l.filter(x=>x.id === ingEd.id)[0] : null;
       return '<div class="bx-grow"><div class="bx-gtop">' + draw(ICON[k], IP) + '<span class="bx-gname">' + esc(nm(k)) + '</span></div><div class="bx-chips">' +
         l.map(x=>{
           const cls = "bx-chip" + (x.mine ? " mine" : "") + (x.h ? " off" : "") + (ed && ed.id === x.id ? " sel" : ""), inner = '<i class="bx-sw" style="background:' + x.c + '"></i>' + esc(x.n) + (x.h ? " (숨김)" : "");
           return editable(k) && (x.mine || x.base) ? '<button class="' + cls + '" data-e="' + esc(x.id) + '" data-k="' + k + '" aria-label="' + esc(x.n) + ' 고치기">' + inner + '</button>' : '<span class="' + cls + '">' + inner + '</span>';
         }).join("") + '</div>' + (ed ? ingEditor(ed) : "") + '</div>';
-    }).join("") + '</div>' +
+    }).join("") +
+    /* 재료가 도구 하나뿐인 도구(정수 · 온수 …)는 한 줄로 모은다. 매장 재료를 더하면 위로 올라가 고를 수 있게 된다 */
+    (ING_OK.some(k=>!editable(k)) ? '<div class="bx-grow bx-gone"><div class="bx-sm">재료가 하나뿐인 도구 — 매장 재료를 더하면 고를 수 있어요</div><div class="bx-chips">' +
+      ING_OK.filter(k=>!editable(k)).map(k=>'<span class="bx-chip">' + draw(ICON[k], IP) + esc(nm(k)) + '</span>').join("") + '</div></div>' : "") + '</div>' +
     (userIngs().length < MAX_INGS ? '<div class="bx-lab2">매장 재료 더하기</div><div class="bx-gcard bx-gnew"><input class="bx-inp" id="bar-iName" placeholder="재료 이름 (예: 시즌 말차 시럽)" maxlength="20">' +
       '<div class="bx-row"><span class="bx-sm">넣는 도구</span><span class="bx-selwrap"><select class="bx-inp" id="bar-iK" aria-label="넣는 도구">' + ING_OK.map(k=>'<option value="' + k + '"' + (k === ingNew.k ? " selected" : "") + '>' + esc(nm(k)) + ' (' + esc(T[k].sub) + ')</option>').join("") + '</select></span></div>' +
       '<div class="bx-chips bx-pal">' + PAL.map(c=>'<button class="bx-swb' + (c === ingNew.c ? " on" : "") + '" data-c="' + c + '" style="background:' + c + '" aria-label="색 ' + c + '"></button>').join("") + '</div>' +
-      '<button class="bx-btn" id="bar-iAdd">만들기</button></div>' : "") +
-    '<div class="bx-rbtns"><button class="bx-btn ghost" id="bar-gGuide">안내 다시 보기</button></div>';
+      '<button class="bx-btn bx-wide" id="bar-iAdd">재료 더하기</button></div>' : "") +
+    '<div class="bx-rbtns bx-center"><button class="bx-link" id="bar-gGuide">안내 다시 보기</button></div>';
   el.querySelectorAll("[data-e]").forEach(b=>{ b.onclick = ()=>{
     const k = b.dataset.k, x = ingOf(b.dataset.e, k);
     ingEd = ingEd && ingEd.id === b.dataset.e ? null : {id:x.id, k:k, c:x.c}; haptic("selection"); renderIng();

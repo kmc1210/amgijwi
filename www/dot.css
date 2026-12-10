@@ -1362,3 +1362,32 @@ html.dot #s-bar .bx-skip{background:none;border:0;color:var(--t2);font-size:13px
      정답 고치기 · 결과는 입력 칸이 너무 길어지지 않게 가운데 560 그대로 */
   html.dot #s-bar .bx-steps{max-height:max(64px, calc(100vh - 480px));overflow:auto;}
 }
+
+/* ── 1.5.7 바 연습 여백 다듬기: 칩 · 줄 간격을 넓혀 손가락으로 누르기 쉽게 ── */
+html.dot #s-bar .bx-bubble{max-width:176px;word-break:keep-all;overflow-wrap:anywhere;}
+html.dot #s-bar .bx-grow{padding:12px 0;}
+html.dot #s-bar .bx-grow .bx-gtop{margin-bottom:8px;}
+html.dot #s-bar .bx-chips{gap:8px;}
+html.dot #s-bar .bx-chips .bx-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 10px;box-sizing:border-box;}
+html.dot #s-bar .bx-chips .bx-chip .bx-sw{width:16px;height:16px;flex:0 0 16px;margin:0;vertical-align:0;}
+html.dot #s-bar .bx-chips .bx-chip .bx-sp{width:20px;height:20px;flex:0 0 20px;}
+html.dot #s-bar .bx-gone .bx-sm{margin-bottom:8px;}
+html.dot #s-bar .bx-gone .bx-chip{color:var(--t2);}
+html.dot #s-bar .bx-pal{gap:8px;}
+html.dot #s-bar .bx-swb{width:34px;height:34px;}
+html.dot #s-bar .bx-gnew{gap:10px;padding:12px;margin-top:6px;}
+html.dot #s-bar .bx-lab2{margin-top:14px;}
+html.dot #s-bar .bx-wide{width:100%;}
+html.dot #s-bar .bx-gnew .bx-btn.bx-wide,html.dot #s-bar .bx-iedit .bx-btn{padding:9px 12px;}
+html.dot #s-bar .bx-iedit{gap:10px;margin-top:10px;padding:12px;}
+html.dot #s-bar .bx-iedit .bx-ebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+html.dot #s-bar .bx-iedit .bx-ebtns #bar-eSave{grid-column:1 / -1;}
+html.dot #s-bar .bx-rbtns.bx-center{justify-content:center;margin-top:8px;}
+html.dot #s-bar .bx-link{background:none;border:0;padding:10px;font-family:"NeoDGM",monospace;font-size:16px;-webkit-font-smoothing:none;color:var(--t2);text-decoration:underline;text-underline-offset:4px;cursor:pointer;}
+html.dot #s-bar .bx-f.fill{grid-template-columns:minmax(0,1fr) 120px;}
+html.dot #s-bar .bx-trow{padding-top:12px;padding-bottom:12px;}
+html.dot #s-bar .bx-tcol{display:grid;gap:8px;}
+html.dot #s-bar .bx-tfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+html.dot #s-bar .bx-tfoot .bx-btn{padding:9px 8px;}
+html.dot #s-bar .bx-tfoot .bx-wide{grid-column:1 / -1;}
+
