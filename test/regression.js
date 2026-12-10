@@ -4104,6 +4104,40 @@ const LEGACY = {
     eq("닫으면 장면 창 · 그림을 모두 놓아준다", r.closedAfter, [false, false]);
   }
 
+  // ── 6-10q3. 1.5.7 도트 고르기 창 · 보며/외워서 줄 ───────────────
+  {
+    const r = await page.evaluate(async () => {
+      const r = {};
+      const backup = JSON.stringify(data), wait = ms => new Promise(res => setTimeout(res, ms));
+      window.__amgijwiNative = true; document.documentElement.classList.add("dot"); applyEnvText(); markHint("barGuide2");
+      openBar(data.drinks); await wait(100); barTest.openIng(); await wait(50);
+      const sel = $("#bar-iK"), b = sel.nextElementSibling;
+      r.wrap = [getComputedStyle(sel).display, b && b.classList.contains("dsel"), b && b.textContent === sel.options[sel.selectedIndex].text];
+      let changed = 0; sel.addEventListener("change", () => changed++);
+      b.click(); await wait(30);
+      const pop = $("#dselPop");
+      r.open = [pop.classList.contains("on"), pop.querySelectorAll(".dsel-o").length, pop.querySelector(".dsel-h b").textContent, pop.querySelector(".dsel-o.on").textContent === b.textContent];
+      [...pop.querySelectorAll(".dsel-o")].filter(o => o.textContent.indexOf("우유") === 0)[0].click(); await wait(30);
+      r.pick = [sel.value, changed, b.textContent.indexOf("우유") === 0, pop.classList.contains("on")];
+      b.click(); await wait(30); pop.click(); await wait(10); r.backdrop = pop.classList.contains("on");
+      // 다시 그리면 새 select 에도 붙는다
+      barTest.openIng(); await wait(50); r.again = !!($("#bar-iK").nextElementSibling && $("#bar-iK").nextElementSibling.classList.contains("dsel"));
+      // 보며/외워서는 머리가 아니라 탭 아래 줄
+      barTest.startPrac("ex"); await wait(50);
+      r.mode = [!$("#bar-modeBox").hidden, !!$("#s-bar .bx-head #bar-see"), $("#bar-modeBox").previousElementSibling.classList.contains("bx-tabs")];
+      barLeave();
+      delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
+      data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); go("home");
+      return r;
+    });
+    eq("도트 화면의 select 는 숨기고 같은 글자의 버튼을 붙인다", r.wrap, ["none", true, true]);
+    eq("누르면 도트 목록 창(도구 13개 · 제목 · 지금 고른 것 표시)", r.open, [true, 13, "넣는 도구", true]);
+    eq("고르면 값이 바뀌고 change 한 번, 버튼 글자도 바뀌고 창은 닫힌다", r.pick, ["milk", 1, true, false]);
+    eq("바깥을 누르면 닫힌다", r.backdrop, false);
+    ok("다시 그린 화면의 select 에도 붙는다", r.again);
+    eq("보며/외워서는 탭 아래 줄", r.mode, [true, false, true]);
+  }
+
   // ── 6-10q2. 1.5.7 다운로드 100번 선물 ─────────────────────────
   {
     const r = await page.evaluate(async () => {

@@ -400,9 +400,9 @@ html.dot #sheet .cta.ghost{background:var(--d-surface);color:var(--d-t1);}
 html.dot #sheet .cta:active{transform:translate(3px,3px);filter:none;box-shadow:var(--d-box);}
 /* 시트 안의 입력 칸 · 고르기 칩 */
 html.dot #sheet .fld label{font-family:"NeoDGM",monospace;font-weight:400;font-size:16px;letter-spacing:0;color:var(--d-acc);-webkit-font-smoothing:none;}
-html.dot #sheet .fld :is(input[type=text], input[type=date], input[type=time], textarea, select){border:0;border-radius:0;
+html.dot #sheet .fld :is(input[type=text], input[type=date], input[type=time], textarea, select, .dsel){border:0;border-radius:0;
   background:var(--d-surface);margin:2px;width:calc(100% - 4px);box-shadow:var(--d-box2);}
-html.dot #sheet .fld :is(input, textarea, select):focus{box-shadow:0 -2px 0 0 var(--d-acc), 0 2px 0 0 var(--d-acc), -2px 0 0 0 var(--d-acc), 2px 0 0 0 var(--d-acc);}
+html.dot #sheet .fld :is(input, textarea, select, .dsel):focus{box-shadow:0 -2px 0 0 var(--d-acc), 0 2px 0 0 var(--d-acc), -2px 0 0 0 var(--d-acc), 2px 0 0 0 var(--d-acc);}
 html.dot #sheet .pick{border:0;border-radius:0;margin:2px;box-shadow:var(--d-box2);}
 html.dot #sheet .pick .box{border-radius:0;}
 html.dot #sheet .pick.on{background:var(--d-warn-bg);color:var(--d-t1);}
@@ -503,13 +503,13 @@ html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .cta:active{transform:translate
 html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .linkbtn{color:var(--d-acc);}
 /* 입력 칸 · 고르기 칩 */
 html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .fld label{font-family:"NeoDGM",monospace;font-weight:400;font-size:16px;letter-spacing:0;color:var(--d-acc);-webkit-font-smoothing:none;}
-html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .fld :is(input[type=text], input[type=date], input[type=time], textarea, select),
+html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .fld :is(input[type=text], input[type=date], input[type=time], textarea, select, .dsel),
 html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .dyn-row input,
 html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .mono{border:0;border-radius:0;background:var(--d-surface);margin:2px;box-shadow:var(--d-box2);}
-html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .fld :is(input[type=text], input[type=date], input[type=time], textarea, select),
+html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .fld :is(input[type=text], input[type=date], input[type=time], textarea, select, .dsel),
 /* 글 칸 아래는 원래 9px 여백이 있었다. 도트 외곽선(글 칸 2px + 버튼 3px)과 버튼 그림자 몫까지 더해 16px */
 html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .mono{width:calc(100% - 4px);margin-bottom:16px;}
-html.dot :is(#s-set, #s-edit, #s-sub, #s-import) :is(.fld input, .fld textarea, .fld select, .dyn-row input, .mono):focus{
+html.dot :is(#s-set, #s-edit, #s-sub, #s-import) :is(.fld input, .fld textarea, .fld select, .fld .dsel, .dyn-row input, .mono):focus{
   box-shadow:0 -2px 0 0 var(--d-acc), 0 2px 0 0 var(--d-acc), -2px 0 0 0 var(--d-acc), 2px 0 0 0 var(--d-acc);}
 html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .pick{border:0;border-radius:0;margin:2px;box-shadow:var(--d-box2);}
 html.dot :is(#s-set, #s-edit, #s-sub, #s-import) .pick .box{border-radius:0;}
@@ -799,7 +799,7 @@ html.dot #s-closet .cmsg{min-height:22px;margin:16px 3px 0;font-size:13px;color:
 /* 폭죽은 화면 맨 위에 얹되 누르는 것을 막지 않는다 */
 html.dot #bdayFx{position:fixed;left:0;top:0;width:100%;height:100%;z-index:900;pointer-events:none;image-rendering:pixelated;}
 html.dot #bdayCard .bdrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;}
-html.dot #bdayCard .bdrow select{width:100%;min-height:46px;font-size:16px;text-align:center;text-align-last:center;}
+html.dot #bdayCard .bdrow :is(select, .dsel){width:100%;min-height:46px;font-size:16px;text-align:center;text-align-last:center;}
 html.dot #bdayCard .bdlabel{margin:14px 0 8px;}
 html.dot #bdayCard .bdtime{margin:14px 0 0;}
 html.dot #bdayCard .alarmnote{margin-top:12px;}
@@ -957,7 +957,7 @@ html.dot #s-home .tpeek .ci{display:inline-block;width:16px;height:16px;image-re
 html.dot #s-home .tpeek .ci svg{width:100%;height:100%;display:block;}
 html.dot #s-home .tpeek button:active{transform:translate(2px,2px);}
 /* 어두운 테마에서도 생일 고르기 글자가 보이게 */
-html.dot #bdayCard .bdrow select{color:var(--d-t1);background-color:var(--d-surface);}
+html.dot #bdayCard .bdrow :is(select, .dsel){color:var(--d-t1);background-color:var(--d-surface);}
 
 /* ---------- 예시 레시피 표시 (core.js 의 d.sample) ----------
    손대지 않은 예시는 목록 · 상세 · 학습 카드에 노란 "예시"를 단다. 목록 맨 위에는 한 번에 지우는 줄 */
@@ -1120,7 +1120,7 @@ html.dot #s-bar .bx-scroll > div{max-width:560px;margin-left:auto;margin-right:a
 html.dot #s-bar .bx-pick{display:flex;gap:8px;align-items:center;padding-top:4px;}
 html.dot #s-bar .bx-lb{font-size:12px;color:var(--t2);flex:0 0 auto;}
 html.dot #s-bar .bx-selwrap{flex:1;position:relative;display:flex;min-width:0;}
-html.dot #s-bar .bx-selwrap select{flex:1;min-width:0;-webkit-appearance:none;appearance:none;font-family:"NeoDGM",monospace;-webkit-font-smoothing:none;cursor:pointer;padding:6px 36px 6px 10px;}
+html.dot #s-bar .bx-selwrap :is(select, .dsel){flex:1;min-width:0;-webkit-appearance:none;appearance:none;font-family:"NeoDGM",monospace;-webkit-font-smoothing:none;cursor:pointer;padding:6px 36px 6px 10px;}
 html.dot #s-bar .bx-selwrap::after{content:"";position:absolute;right:12px;top:50%;width:10px;height:6px;margin-top:-3px;background:var(--t1);pointer-events:none;
   clip-path:polygon(0 0,100% 0,100% 34%,80% 34%,80% 67%,60% 67%,60% 100%,40% 100%,40% 67%,20% 67%,20% 34%,0 34%);}
 html.dot #s-bar .bx-steps{margin-top:10px;padding:8px 10px;background:var(--surface);border:2px dashed var(--line);min-height:44px;font-size:14px;}
@@ -1213,7 +1213,7 @@ html.dot #s-bar .bx-trow{display:grid;grid-template-columns:22px 1fr;gap:4px 8px
 html.dot #s-bar .bx-no{font-family:"NeoDGM",monospace;font-size:16px;-webkit-font-smoothing:none;color:var(--t3);padding-top:6px;}
 html.dot #s-bar .bx-tcol{display:grid;gap:6px;min-width:0;}
 html.dot #s-bar .bx-ttop{display:flex;gap:4px;align-items:center;}
-html.dot #s-bar .bx-ttop select{flex:1;min-width:0;}
+html.dot #s-bar .bx-ttop :is(select, .dsel){flex:1;min-width:0;}
 html.dot #s-bar .bx-f{display:grid;grid-template-columns:1fr 70px 100px;gap:6px;}
 html.dot #s-bar .bx-f.one{grid-template-columns:1fr;}
 html.dot #s-bar .bx-f .bx-inp{width:100%;}
@@ -1264,7 +1264,7 @@ html.dot #s-bar .bx-iedit{display:grid;gap:6px;margin-top:6px;padding:8px;border
 html.dot #s-bar .bx-iedit .bx-ebtns{flex-wrap:wrap;gap:4px;}
 html.dot #s-bar .bx-iedit .bx-btn{padding:5px 12px;}
 html.dot #s-bar .bx-gnew{display:grid;gap:6px;padding:8px 0;border-top:1px dashed var(--drop);}
-html.dot #s-bar .bx-gnew .bx-selwrap select{padding:4px 30px 4px 8px;}
+html.dot #s-bar .bx-gnew .bx-selwrap :is(select, .dsel){padding:4px 30px 4px 8px;}
 html.dot #s-bar .bx-gnew .bx-btn{padding:5px 12px;}
 
 /* 1.5.7 음료 카드 · 재료 고르기 · 묶음 · 채점 */
@@ -1296,11 +1296,11 @@ html.dot #s-bar .bx-gnew{padding:8px 10px;}
 html.dot #s-bar .bx-gnew .bx-btn{justify-self:start;}
 /* 다듬기: 음료 카드 머리 · 재료 칸 · 묶기 */
 html.dot #s-bar .bx-nm{font-family:"NeoDGM",monospace;font-size:20px;-webkit-font-smoothing:none;}
-html.dot #s-bar .bx-recard .bx-selwrap select{padding:4px 30px 4px 8px;}
+html.dot #s-bar .bx-recard .bx-selwrap :is(select, .dsel){padding:4px 30px 4px 8px;}
 html.dot #s-bar .bx-ttop .bx-sp{width:24px;height:24px;flex:0 0 24px;}
 html.dot #s-bar .bx-ttop .bx-selwrap{flex:1;}
 html.dot #s-bar .bx-f{grid-template-columns:minmax(0,1fr) 64px 92px;}
-html.dot #s-bar .bx-f .bx-selwrap select{padding:4px 26px 4px 8px;width:100%;}
+html.dot #s-bar .bx-f .bx-selwrap :is(select, .dsel){padding:4px 26px 4px 8px;width:100%;}
 html.dot #s-bar .bx-fixed{align-self:center;font-family:"NeoDGM",monospace;font-size:16px;-webkit-font-smoothing:none;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 html.dot #s-bar .bx-trow.w{box-shadow:inset 4px 0 0 var(--acc);padding-left:4px;}
 html.dot #s-bar .bx-wbtn{justify-self:start;font-size:13px;border:2px dashed var(--drop);border-radius:0;background:transparent;color:var(--t2);padding:3px 8px;cursor:pointer;}
@@ -1355,6 +1355,7 @@ html.dot #s-bar .bx-skip{background:none;border:0;color:var(--t2);font-size:13px
   /* 머리 · 탭도 두 칸 가장자리(가운데 920)에 맞춘다 */
   html.dot #s-bar .bx-head{box-sizing:border-box;width:100%;max-width:calc(920px + var(--pad-l) + var(--pad-r));margin-left:auto;margin-right:auto;}
   /* 탭도 머리와 같은 식 — 좌우 안전 영역이 달라도(카메라 쪽만 넓은 가로) 가장자리가 맞게 */
+  html.dot #s-bar .bx-modeline{margin-left:max(var(--pad-l), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-l)));margin-right:max(var(--pad-r), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-r)));}
   html.dot #s-bar .bx-tabs{margin-left:max(var(--pad-l), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-l)));margin-right:max(var(--pad-r), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-r)));}
   html.dot #s-bar .bx-scroll > #bar-play{max-width:920px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start;}
   html.dot #s-bar .bx-left{position:sticky;top:0;}
@@ -1390,4 +1391,31 @@ html.dot #s-bar .bx-tcol{display:grid;gap:8px;}
 html.dot #s-bar .bx-tfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
 html.dot #s-bar .bx-tfoot .bx-btn{padding:9px 8px;}
 html.dot #s-bar .bx-tfoot .bx-wide{grid-column:1 / -1;}
+
+/* ── 도트 고르기 창 (js/dotselect.js): select 는 숨기고 같은 모양 버튼 + 도트 목록 창 ── */
+html.dot select.dsel-src{display:none !important;}
+html.dot .dsel{-webkit-appearance:none;appearance:none;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:16px;line-height:1.3;min-height:34px;color:inherit;}
+html.dot .dsel:disabled{opacity:.5;cursor:default;}
+html.dot #bdayCard .bdrow .dsel{text-align:center;}
+html.dot .dsel-pop{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;background:rgba(20,16,12,.45);
+  padding:16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));}
+html.dot .dsel-pop.on{display:flex;}
+html.dot .dsel-card{width:100%;max-width:420px;max-height:min(70vh, 560px);display:flex;flex-direction:column;background:var(--d-surface);border:3px solid var(--d-line);box-shadow:6px 6px 0 rgba(0,0,0,.25);animation:dselUp .14s steps(3) both;}
+@keyframes dselUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+html.dot .dsel-h{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-bottom:2px solid var(--d-line);}
+html.dot .dsel-h b{flex:1;font-family:"NeoDGM",monospace;font-weight:400;font-size:18px;-webkit-font-smoothing:none;color:var(--d-t1);}
+html.dot .dsel-x{width:36px;height:36px;border:2px solid var(--d-line);background:var(--d-surface);color:var(--d-t1);font-size:16px;cursor:pointer;border-radius:0;}
+html.dot .dsel-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0;}
+html.dot .dsel-g{padding:10px 14px 4px;font-size:13px;color:var(--d-t2);letter-spacing:.04em;}
+html.dot .dsel-o{display:flex;align-items:center;width:100%;min-height:46px;padding:0 14px 0 40px;position:relative;border:0;border-radius:0;background:transparent;text-align:left;
+  font-family:"NeoDGM",monospace;font-size:18px;-webkit-font-smoothing:none;color:var(--d-t1);cursor:pointer;}
+html.dot .dsel-o + .dsel-o{border-top:1px dashed var(--d-drop);}
+html.dot .dsel-o.on{color:var(--d-acc);background:var(--d-bg);}
+html.dot .dsel-o.on::before{content:"";position:absolute;left:14px;top:50%;width:12px;height:12px;margin-top:-6px;background:var(--d-acc);}
+html.dot .dsel-o:disabled{opacity:.4;}
+html.dot :is(.dsel-o, .dsel-x):focus{outline:none;}
+html.dot :is(.dsel-o, .dsel-x):focus-visible{outline:3px solid var(--d-acc);outline-offset:-5px;}
+/* 보며 · 외워서는 탭 아래 한 줄로(머리에 두면 음료 이름이 잘려서) */
+html.dot #s-bar .bx-modeline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px var(--pad-r) 0 var(--pad-l);}
+html.dot #s-bar .bx-modeline > span{font-size:13px;color:var(--t2);}
 
