@@ -4119,6 +4119,9 @@ const LEGACY = {
       r.open = [pop.classList.contains("on"), pop.querySelectorAll(".dsel-o").length, pop.querySelector(".dsel-h b").textContent, pop.querySelector(".dsel-o.on").textContent === b.textContent];
       [...pop.querySelectorAll(".dsel-o")].filter(o => o.textContent.indexOf("우유") === 0)[0].click(); await wait(30);
       r.pick = [sel.value, changed, b.textContent.indexOf("우유") === 0, pop.classList.contains("on")];
+      r.aria = b.getAttribute("aria-label");
+      // 창이 떠 있는 사이 화면이 다시 그려지면 창을 닫고 옛 칸에 쓰지 않는다
+      b.click(); await wait(30); barTest.openIng(); await wait(30); r.stale = pop.classList.contains("on");
       b.click(); await wait(30); pop.click(); await wait(10); r.backdrop = pop.classList.contains("on");
       // 다시 그리면 새 select 에도 붙는다
       barTest.openIng(); await wait(50); r.again = !!($("#bar-iK").nextElementSibling && $("#bar-iK").nextElementSibling.classList.contains("dsel"));
@@ -4127,9 +4130,14 @@ const LEGACY = {
       r.mode = [!$("#bar-modeBox").hidden, !!$("#s-bar .bx-head #bar-see"), $("#bar-modeBox").previousElementSibling.classList.contains("bx-tabs")];
       barLeave();
       delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
+      const eb = $("#e-cat").nextElementSibling;
+      r.noDot = [getComputedStyle($("#e-cat")).display !== "none", !eb || !eb.classList.contains("dsel") || getComputedStyle(eb).display === "none"];
       data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); go("home");
       return r;
     });
+    ok("VoiceOver 이름에 칸 이름과 값이 같이 있다", /^넣는 도구, 우유/.test(r.aria), r.aria);
+    eq("창이 떠 있는 사이 다시 그리면 닫힌다", r.stale, false);
+    eq("도트가 꺼지면 원래 select 가 보이고 버튼은 숨는다", r.noDot, [true, true]);
     eq("도트 화면의 select 는 숨기고 같은 글자의 버튼을 붙인다", r.wrap, ["none", true, true]);
     eq("누르면 도트 목록 창(도구 13개 · 제목 · 지금 고른 것 표시)", r.open, [true, 13, "넣는 도구", true]);
     eq("고르면 값이 바뀌고 change 한 번, 버튼 글자도 바뀌고 창은 닫힌다", r.pick, ["milk", 1, true, false]);

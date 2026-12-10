@@ -9,8 +9,9 @@
   function label(sel){ const o = sel.options[sel.selectedIndex]; return o ? o.text : ""; }
   function sync(sel){
     const b = sel.__dsel; if(!b) return;
-    const t = label(sel);
+    const t = label(sel), name = b.__name ? b.__name + ", " + t : t;
     if(b.textContent !== t) b.textContent = t;               // 같으면 건드리지 않는다(관찰자가 다시 불려 끝없이 돌지 않게)
+    if(b.getAttribute("aria-label") !== name) b.setAttribute("aria-label", name);   // VoiceOver 가 이름과 지금 고른 값을 같이 읽게
     if(b.disabled !== sel.disabled) b.disabled = sel.disabled;
     if(b.parentNode !== sel.parentNode || b.previousSibling !== sel) sel.parentNode.insertBefore(b, sel.nextSibling);
   }
@@ -21,12 +22,12 @@
     b.setAttribute("aria-haspopup", "listbox");
     const lf = sel.id && document.querySelector('label[for="' + sel.id + '"]'), fld = sel.closest && sel.closest(".fld"), fl = fld && fld.querySelector("label");
     const al = sel.getAttribute("aria-label") || (lf ? lf.textContent : fl ? fl.textContent : "");   // 이름표: aria-label → label for → 같은 칸(.fld)의 label
-    if(al) b.setAttribute("aria-label", al);
+    b.__name = al ? String(al).trim() : "";
     sel.__dsel = b; b.__sel = sel;
     sel.classList.add("dsel-src"); sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true");
     sel.parentNode.insertBefore(b, sel.nextSibling);
     sync(sel);
-    b.addEventListener("click", e=>{ e.preventDefault(); open(sel); });
+    b.addEventListener("click", e=>{ e.preventDefault(); open(sel, e.detail === 0); });   // detail 0 = 키보드 · VoiceOver 로 누름
     sel.addEventListener("change", ()=>sync(sel));
   }
   function scan(root){
@@ -37,15 +38,17 @@
   /* 다른 코드가 select.value 를 바꾸고 change 를 안 보낼 수도 있어서, 열 때와 화면이 바뀔 때 글자를 다시 맞춘다 */
   function syncAll(){ Array.prototype.forEach.call(document.querySelectorAll("select.dsel-src"), sync); }
 
+  let byKey = false;
   function close(){
     if(!pop) return;
     pop.classList.remove("on"); pop.innerHTML = "";
     const b = cur && cur.__dsel; cur = null;
-    if(b && document.body.contains(b)) b.focus({preventScroll:true});
+    if(byKey && b && document.body.contains(b)) b.focus({preventScroll:true});   // 손가락으로 연 창이면 포커스 테두리를 남기지 않는다
   }
   function esc(t){ return String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
-  function open(sel){
+  function open(sel, key){
     if(sel.disabled) return;
+    byKey = !!key;
     if(!pop){
       pop = document.createElement("div"); pop.id = "dselPop"; pop.className = "dsel-pop";
       pop.addEventListener("click", e=>{ if(e.target === pop) close(); });
@@ -53,8 +56,8 @@
       document.body.appendChild(pop);
     }
     cur = sel;
-    const title = sel.__dsel.getAttribute("aria-label") || "고르기";
-    let h = '<div class="dsel-card" role="dialog" aria-label="' + esc(title) + '"><div class="dsel-h"><b>' + esc(title) + '</b><button type="button" class="dsel-x" aria-label="닫기">✕</button></div><div class="dsel-list" role="listbox">';
+    const title = sel.__dsel.__name || "고르기";
+    let h = '<div class="dsel-card" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="dsel-h"><b>' + esc(title) + '</b><button type="button" class="dsel-x" aria-label="닫기">✕</button></div><div class="dsel-list" role="listbox">';
     Array.prototype.forEach.call(sel.children, ch=>{
       if(ch.tagName === "OPTGROUP"){
         h += '<div class="dsel-g">' + esc(ch.label) + '</div>';
@@ -65,6 +68,7 @@
     pop.classList.add("on");
     pop.querySelector(".dsel-x").onclick = close;
     Array.prototype.forEach.call(pop.querySelectorAll(".dsel-o"), b=>{ b.onclick = ()=>{
+      if(!document.body.contains(sel)){ close(); return; }   // 창이 떠 있는 사이 화면이 다시 그려졌으면 옛 칸에 쓰지 않는다
       const i = +b.dataset.i, changed = sel.selectedIndex !== i;
       sel.selectedIndex = i; sync(sel);
       if(typeof haptic === "function") haptic("selection");
@@ -73,6 +77,7 @@
     }; });
     const onB = pop.querySelector(".dsel-o.on");
     if(onB) onB.scrollIntoView({block:"center"});
+    (onB || pop.querySelector(".dsel-o") || pop.querySelector(".dsel-x")).focus({preventScroll:true});   // VoiceOver 가 창 안에서 시작하게(손가락이면 :focus-visible 이 아니라 테두리 없음)
   }
   function item(sel, o){
     const i = Array.prototype.indexOf.call(sel.options, o), sel1 = i === sel.selectedIndex;
@@ -80,10 +85,11 @@
   }
 
   new MutationObserver(ms=>{
+    if(cur && !document.body.contains(cur)) close();          // 고르던 칸이 사라졌으면(화면이 바뀜) 창도 닫는다
     if(!on()) return;
-    ms.forEach(m=>Array.prototype.forEach.call(m.addedNodes, n=>{ if(n.nodeType === 1) scan(n); }));
+    ms.forEach(m=>{ if(m.addedNodes) Array.prototype.forEach.call(m.addedNodes, n=>{ if(n.nodeType === 1) scan(n); }); });
     syncAll();
-  }).observe(document.documentElement, {childList:true, subtree:true});
+  }).observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:["disabled"]});
   /* 도트로 바뀔 때(켤 때 class 가 붙는다) 이미 있는 select 도 붙인다 */
   new MutationObserver(()=>{ if(on()) scan(document.body); }).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
   scan(document.body);

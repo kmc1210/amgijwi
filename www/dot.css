@@ -1355,13 +1355,12 @@ html.dot #s-bar .bx-skip{background:none;border:0;color:var(--t2);font-size:13px
   /* 머리 · 탭도 두 칸 가장자리(가운데 920)에 맞춘다 */
   html.dot #s-bar .bx-head{box-sizing:border-box;width:100%;max-width:calc(920px + var(--pad-l) + var(--pad-r));margin-left:auto;margin-right:auto;}
   /* 탭도 머리와 같은 식 — 좌우 안전 영역이 달라도(카메라 쪽만 넓은 가로) 가장자리가 맞게 */
-  html.dot #s-bar .bx-modeline{margin-left:max(var(--pad-l), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-l)));margin-right:max(var(--pad-r), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-r)));}
   html.dot #s-bar .bx-tabs{margin-left:max(var(--pad-l), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-l)));margin-right:max(var(--pad-r), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-r)));}
   html.dot #s-bar .bx-scroll > #bar-play{max-width:920px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start;}
   html.dot #s-bar .bx-left{position:sticky;top:0;}
   /* 단계가 많은 레시피여도 무대가 화면 안에 들게 순서 칸 높이를 묶고 안에서 굴린다(지금 줄은 bar.js 가 보이게 맞춤).
      정답 고치기 · 결과는 입력 칸이 너무 길어지지 않게 가운데 560 그대로 */
-  html.dot #s-bar .bx-steps{max-height:max(64px, calc(100vh - 480px));overflow:auto;}
+  html.dot #s-bar .bx-steps{max-height:max(64px, calc(100vh - 524px));overflow:auto;}   /* 탭 아래 보며/외워서 줄(약 42px)까지 뺀다 */
 }
 
 /* ── 1.5.7 바 연습 여백 다듬기: 칩 · 줄 간격을 넓혀 손가락으로 누르기 쉽게 ── */
@@ -1383,6 +1382,7 @@ html.dot #s-bar .bx-gnew .bx-btn.bx-wide,html.dot #s-bar .bx-iedit .bx-btn{paddi
 html.dot #s-bar .bx-iedit{gap:10px;margin-top:10px;padding:12px;}
 html.dot #s-bar .bx-iedit .bx-ebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 html.dot #s-bar .bx-iedit .bx-ebtns #bar-eSave{grid-column:1 / -1;}
+html.dot #s-bar .bx-iedit .bx-ebtns > :last-child:nth-child(even){grid-column:1 / -1;}   /* 버튼이 넷이면 닫기가 혼자 반 칸에 남지 않게 */
 html.dot #s-bar .bx-rbtns.bx-center{justify-content:center;margin-top:8px;}
 html.dot #s-bar .bx-link{background:none;border:0;padding:10px;font-family:"NeoDGM",monospace;font-size:16px;-webkit-font-smoothing:none;color:var(--t2);text-decoration:underline;text-underline-offset:4px;cursor:pointer;}
 html.dot #s-bar .bx-f.fill{grid-template-columns:minmax(0,1fr) 120px;}
@@ -1394,8 +1394,9 @@ html.dot #s-bar .bx-tfoot .bx-wide{grid-column:1 / -1;}
 
 /* ── 도트 고르기 창 (js/dotselect.js): select 는 숨기고 같은 모양 버튼 + 도트 목록 창 ── */
 html.dot select.dsel-src{display:none !important;}
-html.dot .dsel{-webkit-appearance:none;appearance:none;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:16px;line-height:1.3;min-height:34px;color:inherit;}
+html.dot .dsel{-webkit-appearance:none;appearance:none;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:16px;line-height:1.3;min-height:34px;color:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 html.dot .dsel:disabled{opacity:.5;cursor:default;}
+@media (prefers-reduced-motion: reduce){ html.dot .dsel-card{animation:none;} }
 html.dot #bdayCard .bdrow .dsel{text-align:center;}
 html.dot .dsel-pop{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;background:rgba(20,16,12,.45);
   padding:16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));}
@@ -1418,4 +1419,7 @@ html.dot :is(.dsel-o, .dsel-x):focus-visible{outline:3px solid var(--d-acc);outl
 /* 보며 · 외워서는 탭 아래 한 줄로(머리에 두면 음료 이름이 잘려서) */
 html.dot #s-bar .bx-modeline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px var(--pad-r) 0 var(--pad-l);}
 html.dot #s-bar .bx-modeline > span{font-size:13px;color:var(--t2);}
+@media (min-width: 760px) and (min-height: 600px) and (min-aspect-ratio: 5/4){
+  html.dot #s-bar .bx-modeline{margin-left:max(var(--pad-l), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-l)));margin-right:max(var(--pad-r), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-r)));}
+}
 

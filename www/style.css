@@ -797,3 +797,6 @@
 .exbar .exdel{flex:0 0 auto;border:0;border-radius:9px;background:var(--surface);color:var(--ink);padding:7px 10px;font-weight:700;}
 .banner.exb{background:#F3CE86;color:#5E3412;}
 .front .tag.ex{background:#F3CE86;color:#5E3412;}
+/* 도트 고르기 창(js/dotselect.js)의 버튼은 도트 화면에서만. 도트가 꺼지면 원래 select 가 보인다 */
+html:not(.dot) .dsel{display:none !important;}
+
