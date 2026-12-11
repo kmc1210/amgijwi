@@ -441,6 +441,8 @@ function cleanCloset(c){
     themes: Array.isArray(c.themes) ? c.themes.filter(id=>!!themeShopItem(id)) : [],
     /* 크리스마스 선물을 받은 해 */
     xmasGift: /^\d{4}$/.test(String(c.xmasGift)) ? String(c.xmasGift) : "",
+    /* 다운로드 100번 기념 선물을 받았나 */
+    dl100: c.dl100 === "1" ? "1" : "",
     /* 업데이트 치즈를 받은(본) 버전의 앞 두 자리 */
     verSeen: /^\d+\.\d+$/.test(String(c.verSeen)) ? String(c.verSeen) : "",
     /* 주간 할 일을 다 끝내 치즈를 받은 날(하루 한 번 — todo.js) */
@@ -699,6 +701,7 @@ function restoreCloset(bk){
   if(now.todoDay === today) c.todoDay = today;
   if(now.adDay === today && (c.adDay !== today || c.adCount < now.adCount)){ c.adDay = today; c.adCount = now.adCount; }
   if(now.xmasGift > c.xmasGift) c.xmasGift = now.xmasGift;      // 올해 선물을 받았으면 예전 백업을 되살려도 다시 받지 않는다
+  if(now.dl100 && !c.dl100){ c.dl100 = now.dl100; c.cheese += DL100_CHEESE; }   // 100번 기념 선물은 한 번만 — 받기 전 백업을 되살리면 받은 치즈를 얹어 준다
   return c;
 }
 
@@ -746,6 +749,20 @@ function xmasFxTry(){
   }});
 }
 
+/* ---------- 다운로드 100번 고마워 선물 (1.5.7) ----------
+   12월 31일까지 홈을 열면 누구나 한 번 치즈 100개(새로 설치한 사람도). 통신 없이 날짜로만 정한다.
+   받은 기록은 data.closet.dl100 에 적어 백업을 따라간다. 말은 홈 말풍선 차례로(크리스마스 · 업데이트 말 뒤에) */
+const DL100_CHEESE = 100, DL100_UNTIL = "2026-12-31";
+function dl100Due(today){ return isDot() && !data.closet.dl100 && (today || ymd(new Date())) <= DL100_UNTIL; }
+function dl100Home(today){
+  if(!dl100Due(today)) return false;
+  data.closet.dl100 = "1"; data.closet.cheese += DL100_CHEESE; persist();
+  homeSay("다운로드 100번 고맙츄! 치즈 " + DL100_CHEESE + "개 선물이츄");
+  clearTimeout(dl100T); dl100T = setTimeout(homeSayFlush, 1900);     // 호외 · 썰매 장면보다 뒤에. 가려 있으면 다음에 홈이 보일 때
+  return true;
+}
+let dl100T = null;
+
 /* ---------- 홈 말풍선 차례 ----------
    선물 말(크리스마스 · 업데이트)은 홈이 보일 때(잠금 · 가이드 · 확인창 · 썰매 장면에 가려 있지 않을 때) 하나씩 말한다.
    방금 다른 말(생일 · 기다렸다는 말 · 연속 접속 선물 · 옷장 안내)을 했으면 그 말이 3.5초는 보이게 기다린다 */
@@ -753,7 +770,7 @@ let homeSayList = [], homeSayT = null;
 function homeSay(said){ if(said) homeSayList.push(said); }
 function homeSayFlush(){
   clearTimeout(homeSayT);
-  if(!homeSayList.length || bdayHidden()) return;
+  if(!homeSayList.length || bdayHidden() || $("#sheet").classList.contains("on")) return;   // 시트(호외 등)를 닫으면 다시 부른다
   const since = Date.now() - bubbleSaidAt;
   if(since < 3500){ homeSayT = setTimeout(homeSayFlush, 3550 - since); return; }
   giftSay(homeSayList.shift());
