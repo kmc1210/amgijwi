@@ -1103,7 +1103,8 @@ html.dot #s-bar .bx-head .icon-btn{flex:0 0 auto;border:0;border-radius:0;backgr
   box-shadow:0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line);}
 html.dot #s-bar .bx-ttl{flex:1;min-width:0;}
 html.dot #s-bar .bx-ttl b{display:block;font-family:"NeoDGM",monospace;font-weight:400;font-size:20px;line-height:1.2;-webkit-font-smoothing:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-html.dot #s-bar .bx-ttl > span{display:block;font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.dot #s-bar .bx-ttl > span{display:block;font-size:12px;line-height:22px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}   /* 베타 표(테두리 포함 약 18px)가 넘쳐 윗선이 잘리지 않게 줄을 넉넉히 */
+html.dot #s-bar .bx-ttl .bx-beta{display:inline-block;line-height:14px;vertical-align:middle;}
 html.dot #s-bar .bx-beta,
 html.dot #sheetBody .betatag{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 5px;background:var(--d-warn-bg);color:var(--d-warn-t);border:1px solid var(--d-warn-t);vertical-align:1px;}
 html.dot #s-bar .bx-rebtn{flex:0 0 auto;width:34px;height:34px;padding:0;font-size:18px;line-height:1;background:var(--surface);color:var(--t1);border:2px solid var(--line);border-radius:0;cursor:pointer;}
