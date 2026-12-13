@@ -772,10 +772,10 @@ function dl100FxGo(){
     if($("#s-home").classList.contains("active")) dl100T = setTimeout(dl100FxGo, 800);      // 홈에 있으면 덮개가 걷히길 기다리고, 홈을 떠나면 다음에 홈을 그릴 때
     return;
   }
-  const f = dl100Fx; dl100Fx = null;
-  const to = Math.max(data.closet.cheese, f.from + DL100_CHEESE);
+  dl100Fx = null;
+  const to = Math.max(data.closet.cheese, DL100_CHEESE);
   if(!playGiftFx({tag: "100", title: "다운로드 100번 기념\n선물이 왔츄!", done: "치즈 " + DL100_CHEESE + "개 선물이츄!\n고맙츄",
-                  from: Math.min(f.from, to - DL100_CHEESE), to: to, after: dl100Say})) dl100Say();
+                  from: to - DL100_CHEESE, to: to, after: dl100Say})) dl100Say();      // 숫자는 선물 100개만큼만 센다(기다리는 사이 백업을 되살려도)
 }
 
 /* ---------- 홈 말풍선 차례 ----------

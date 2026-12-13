@@ -81,6 +81,7 @@ function playGiftFx(o){
         {transform:"translate(" + (tx - cx + 10) + "px," + (ty - top) + "px) scale(.7)", offset:1}
       ], {duration:1100, delay:200 + i * 70, easing:"cubic-bezier(.2,.7,.4,1)", fill:"forwards"});
       a.onfinish = ()=>{
+        if(done) return;
         c.remove(); got++;
         if(num) num.textContent = got >= N ? o.to : Math.round(o.from + step * got);
         if(chip){ chip.classList.remove("pop"); void chip.offsetWidth; chip.classList.add("pop"); }
@@ -90,6 +91,7 @@ function playGiftFx(o){
     }
   }
   function finish(){
+    if(done) return;
     if(typeof playBdayParty === "function") playBdayParty();      // 폭죽 · 색종이 · 기쁜 얼굴 (birthday.js — 동작 줄이기면 안 터진다)
     autoT = setTimeout(close, calm ? 4000 : 3600);
   }
@@ -97,10 +99,18 @@ function playGiftFx(o){
     if(done) return; done = true; clearTimeout(autoT);
     const n = $("#cheeseN"); if(n) n.textContent = data.closet.cheese;
     root.classList.add("out");
-    setTimeout(()=>{ root.remove(); giftFxOn = false; if(o.after) o.after(); }, calm ? 0 : 240);
+    setTimeout(()=>{
+      root.remove(); giftFxOn = false;
+      if(back && document.body.contains(back)) back.focus({preventScroll:true});
+      if(o.after) o.after();
+      /* 장면 때문에 미뤄 둔 새 버전 알림 · iCloud 질문을 이제 (go() 와 같은 차례) */
+      if(typeof updateGo === "function") setTimeout(updateGo, 0);
+      if(typeof cloudAsk === "function") setTimeout(cloudAsk, 0);
+    }, calm ? 0 : 240);
   }
   root.addEventListener("click", ()=>{ if(!opened) open(); else if(root.querySelectorAll(".gfx-cheese").length === 0) close(); });
-  root.addEventListener("keydown", e=>{ if(e.key === "Escape" || e.key === "Enter" || e.key === " "){ e.preventDefault(); if(!opened) open(); else close(); } });
+  root.addEventListener("keydown", e=>{ if(e.key === "Escape" || e.key === "Enter" || e.key === " "){ e.preventDefault(); if(!opened) open(); else if(root.querySelectorAll(".gfx-cheese").length === 0) close(); } });
+  const back = document.activeElement;       // 닫으면 포커스를 돌려준다(키보드 · VoiceOver)
   root.tabIndex = -1; root.focus({preventScroll:true});
   return true;
 }

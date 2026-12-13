@@ -4175,7 +4175,7 @@ const LEGACY = {
       const wait = ms => new Promise(res => setTimeout(res, ms));
       await wait(2100); const fx = $("#giftFx");
       r.fx = [!!fx, data.closet.cheese, fx ? fx.querySelector(".gfx-chip span:last-child").textContent : ""];
-      fx.click(); await wait(2200);
+      fx.click(); for(let i = 0; i < 60 && (fx.querySelectorAll(".gfx-cheese").length || !fx.querySelector(".gfx-chip.pop")); i++) await wait(100);
       r.open = [fx.classList.contains("open"), fx.querySelector(".gfx-chip span:last-child").textContent];
       fx.click(); await wait(400);
       r.closed = [!$("#giftFx"), giftFxBusy(), $("#cheeseN").textContent];

@@ -25,6 +25,7 @@ function canInterrupt(needHome){
   if(document.hidden || (needHome && !$("#s-home").classList.contains("active"))) return false;
   const lockEl = $("#lock"), guide = $("#onboard");
   if((lockEl && lockEl.classList.contains("on")) || nickAskOpen() || (guide && !guide.hidden)) return false;
+  if(typeof giftFxBusy === "function" && giftFxBusy()) return false;       // 선물 상자 장면을 보는 중 (giftfx.js)
   return !$("#sheet").classList.contains("on") && !$("#dlg").classList.contains("on") && recipePendingText === null;
 }
 /* 확인창을 방금 닫았는가 — 묻는 창을 연달아 띄우지 않으려고(iCloud 켤지 묻기는 다음 기회로 미룬다) */
