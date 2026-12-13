@@ -4167,7 +4167,21 @@ const LEGACY = {
       applyBackup(bk, true);
       r.restore = [data.closet.dl100, data.closet.cheese, dl100Home("2026-12-20")];
       r.clean = [cleanCloset({dl100: "x"}).dl100, cleanCloset({dl100: "1"}).dl100];
-      clearTimeout(dl100T); homeSayList.length = 0; dl100Due = () => false;
+      clearTimeout(dl100T); dl100Fx = null; homeSayList.length = 0; dl100Due = () => false;
+      // 선물 상자 장면: 홈이 보이면 뜨고, 누르면 열리고, 치즈 칸 숫자가 올라 다 받으면 말풍선
+      window.__amgijwiNative = true; document.documentElement.classList.add("dot"); applyEnvText();
+      dl100Due = window.__dl100Due; data.closet.dl100 = ""; data.closet.cheese = 5; markHint("closet"); bubbleSaidAt = 0;
+      go("home"); dl100Home("2026-12-20");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      await wait(2100); const fx = $("#giftFx");
+      r.fx = [!!fx, data.closet.cheese, fx ? fx.querySelector(".gfx-chip span:last-child").textContent : ""];
+      fx.click(); await wait(2200);
+      r.open = [fx.classList.contains("open"), fx.querySelector(".gfx-chip span:last-child").textContent];
+      fx.click(); await wait(400);
+      r.closed = [!$("#giftFx"), giftFxBusy(), $("#cheeseN").textContent];
+      await wait(100); r.say = $("#mbubble").textContent.replace(/\n/g, " ");
+      if(typeof stopBdayParty === "function") stopBdayParty();
+      clearTimeout(dl100T); dl100Fx = null; homeSayList.length = 0; dl100Due = () => false; delete window.__amgijwiNative; applyEnvText();
       document.documentElement.classList.remove("dot");
       data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); go("home");
       return r;
@@ -4178,6 +4192,10 @@ const LEGACY = {
     eq("선물 치즈 100개만 있으면 iCloud 되살리기를 묻는 새 기기로 본다(더 있으면 쓰던 기기)", r.fresh, [true, false]);
     eq("받기 전 백업을 되살리면 선물 치즈를 얹고 다시 주지는 않는다", r.restore, ["1", 107, false]);
     eq("기록 거르기", r.clean, ["", "1"]);
+    eq("홈이 보이면 선물 상자가 뜨고, 치즈는 이미 들어가 있지만 칸은 받기 전 숫자", r.fx, [true, 105, "5"]);
+    eq("누르면 열리고 칸 숫자가 받은 만큼 오른다", r.open, [true, "105"]);
+    eq("다 받고 누르면 닫히고 홈 숫자도 맞다", r.closed, [true, false, "105"]);
+    ok("닫으면 쥐돌이가 고맙다고 말한다", /다운로드 100번 고맙츄/.test(r.say), r.say);
   }
 
   // ── 6-10s. 1.5 업데이트 고마워 치즈 ──────────────────────────
