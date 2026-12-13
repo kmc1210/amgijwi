@@ -29,7 +29,7 @@ function canInterrupt(needHome){
 }
 /* 확인창을 방금 닫았는가 — 묻는 창을 연달아 띄우지 않으려고(iCloud 켤지 묻기는 다음 기회로 미룬다) */
 let dlgClosedAt = 0;
-function justClosedDlg(){ return Date.now() - dlgClosedAt < 1500; }
+function justClosedDlg(){ const d = Date.now() - dlgClosedAt; return d >= 0 && d < 1500; }   // 시계를 되돌렸으면(닫은 때가 미래) 방금 닫은 것으로 치지 않는다
 /* 확인창 뒤에서 기다리던 받은 레시피 파일 · 새 버전 소식이 있으면 창을 닫은 뒤에 연다 (recipeshare.js · update.js) */
 function afterDlg(){ setTimeout(()=>{ cloudAsk(); recipeGo(); updateGo(); }, 0); iconAskSoon(1600); }   // 아이콘은 방금 닫은 창(1.5초)이 지난 뒤 (appicon.js)
 $("#dlgNo").addEventListener("click", ()=>{ $("#dlg").classList.remove("on"); dlgClosedAt = Date.now(); onYes=null; const g=onNo; onNo=null; if(g) g(); afterDlg(); });
