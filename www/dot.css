@@ -1424,3 +1424,36 @@ html.dot #s-bar .bx-modeline > span{font-size:13px;color:var(--t2);}
   html.dot #s-bar .bx-modeline{margin-left:max(var(--pad-l), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-l)));margin-right:max(var(--pad-r), calc((100% - 920px - var(--pad-l) - var(--pad-r)) / 2 + var(--pad-r)));}
 }
 
+/* ── 선물 상자 장면 (js/giftfx.js · 1.5.7 다운로드 100번) ── */
+html.dot #giftFx{position:fixed;inset:0;z-index:850;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  background:rgba(20,16,12,.8);padding:24px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline:none;animation:gfxFade .2s steps(3) both;}
+html.dot #giftFx.out{animation:gfxFade .24s steps(3) reverse both;}
+@keyframes gfxFade{from{opacity:0}to{opacity:1}}
+html.dot #giftFx .gfx-stage{position:relative;width:160px;height:140px;}
+html.dot #giftFx .gfx-box{position:absolute;inset:0;animation:gfxDrop .7s steps(7) both, gfxWig 1.3s steps(1) .9s infinite;}
+html.dot #giftFx .gfx-svg{display:block;width:160px;height:140px;image-rendering:pixelated;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.25));overflow:visible;}
+@keyframes gfxDrop{0%{transform:translateY(-70vh)}70%{transform:translateY(0)}82%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+@keyframes gfxWig{0%{transform:rotate(0)}8%{transform:rotate(-4deg)}16%{transform:rotate(4deg)}24%{transform:rotate(0)}}
+html.dot #giftFx .gfx-lid{transform-box:fill-box;transform-origin:50% 100%;}
+html.dot #giftFx.open .gfx-box{animation:none;}
+html.dot #giftFx.open .gfx-lid{animation:gfxLid .7s steps(7) forwards;}
+@keyframes gfxLid{0%{transform:none;opacity:1}40%{transform:translateY(-5px);opacity:1}100%{transform:translateY(-9px);opacity:0}}
+html.dot #giftFx .gfx-tag{position:absolute;right:-18px;top:44px;font-style:normal;font-family:"NeoDGM",monospace;-webkit-font-smoothing:none;font-size:18px;line-height:1;
+  padding:5px 7px 4px;background:#FCF7F1;color:#241F1A;border:2px solid #4A423A;transform:rotate(8deg);box-shadow:3px 3px 0 rgba(0,0,0,.25);}
+html.dot #giftFx .gfx-tag:empty{display:none;}
+html.dot #giftFx .gfx-cap{margin:0;padding:10px 16px 12px;background:rgba(20,16,12,.7);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;max-width:300px;}
+html.dot #giftFx .gfx-cap b{font-family:"NeoDGM",monospace;font-weight:400;-webkit-font-smoothing:none;font-size:22px;line-height:1.35;color:#FCF7F1;word-break:keep-all;text-shadow:2px 2px 0 rgba(0,0,0,.35);}
+html.dot #giftFx .gfx-cap span{font-size:13px;color:#E8DCCB;animation:gfxBlink 1.2s steps(1) infinite;}
+@keyframes gfxBlink{50%{opacity:.35}}
+html.dot #giftFx .gfx-spark{position:fixed;width:6px;height:6px;margin:-3px 0 0 -3px;background:#FFF3C4;pointer-events:none;}
+html.dot #giftFx .gfx-spark:nth-of-type(3n){background:#FFFFFF;}
+html.dot #giftFx .gfx-cheese{position:fixed;width:24px;height:24px;pointer-events:none;image-rendering:pixelated;}
+html.dot #giftFx .gfx-cheese svg{display:block;width:100%;height:100%;}
+/* 홈 치즈 칸과 같은 자리 · 모양으로 장면 위에 겹쳐 띄워, 숫자가 오르는 게 덮개 위로 보이게 */
+html.dot #giftFx .gfx-chip{position:fixed;margin:0;pointer-events:none;}
+html.dot #giftFx .gfx-chip.pop{animation:gfxChip .18s steps(2);}
+@keyframes gfxChip{50%{transform:scale(1.15)}}
+html.dot #giftFx.calm, html.dot #giftFx.calm *{animation:none !important;}
+html.dot #giftFx.calm.open .gfx-lid{opacity:0;}
+

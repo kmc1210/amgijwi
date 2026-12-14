@@ -755,13 +755,28 @@ function xmasFxTry(){
 const DL100_CHEESE = 100, DL100_UNTIL = "2026-12-31";
 function dl100Due(today){ return isDot() && !data.closet.dl100 && (today || ymd(new Date())) <= DL100_UNTIL; }
 function dl100Home(today){
-  if(!dl100Due(today)) return false;
-  data.closet.dl100 = "1"; data.closet.cheese += DL100_CHEESE; persist();
-  homeSay("다운로드 100번 고맙츄! 치즈 " + DL100_CHEESE + "개 선물이츄");
-  clearTimeout(dl100T); dl100T = setTimeout(homeSayFlush, 1900);     // 호외 · 썰매 장면보다 뒤에. 가려 있으면 다음에 홈이 보일 때
+  if(!dl100Due(today)){ if(dl100Fx) dl100FxSoon(); return false; }      // 장면을 아직 못 봤으면(가려 있었으면) 홈이 다시 보일 때
+  const from = data.closet.cheese;
+  data.closet.dl100 = "1"; data.closet.cheese += DL100_CHEESE; persist();     // 치즈는 먼저 넣는다(장면을 보다 앱을 꺼도 잃지 않게)
+  dl100Fx = {from: from};
+  dl100FxSoon();
   return true;
 }
-let dl100T = null;
+/* 선물 상자 장면(giftfx.js): 호외 · 썰매 장면 · 잠금 · 가이드 · 시트가 다 닫히고 홈이 보일 때 한 번. 끝나면 쥐돌이 말풍선 */
+let dl100T = null, dl100Fx = null;
+function dl100Say(){ homeSay("다운로드 100번 고맙츄! 치즈 " + DL100_CHEESE + "개 선물이츄"); homeSayFlush(); }
+function dl100FxSoon(){ clearTimeout(dl100T); dl100T = setTimeout(dl100FxGo, 1900); }
+function dl100FxGo(){
+  if(!dl100Fx) return;
+  if(bdayHidden() || $("#sheet").classList.contains("on") || giftFxBusy()){
+    if($("#s-home").classList.contains("active")) dl100T = setTimeout(dl100FxGo, 800);      // 홈에 있으면 덮개가 걷히길 기다리고, 홈을 떠나면 다음에 홈을 그릴 때
+    return;
+  }
+  dl100Fx = null;
+  const to = Math.max(data.closet.cheese, DL100_CHEESE);
+  if(!playGiftFx({tag: "100", title: "다운로드 100번 기념\n선물이 왔츄!", done: "치즈 " + DL100_CHEESE + "개 선물이츄!\n고맙츄",
+                  from: to - DL100_CHEESE, to: to, after: dl100Say})) dl100Say();      // 숫자는 선물 100개만큼만 센다(기다리는 사이 백업을 되살려도)
+}
 
 /* ---------- 홈 말풍선 차례 ----------
    선물 말(크리스마스 · 업데이트)은 홈이 보일 때(잠금 · 가이드 · 확인창 · 썰매 장면에 가려 있지 않을 때) 하나씩 말한다.
