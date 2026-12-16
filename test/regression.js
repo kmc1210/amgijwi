@@ -1154,7 +1154,7 @@ const LEGACY = {
     data = JSON.parse(backup); persist(); go("home");
     return r;
   });
-  eq("아이콘이 마흔한 개다(탭바의 홈·학습 카드·설정, 설정 묶음의 팔레트, 핼러윈 · 크리스마스 탭 아이콘 다섯씩 포함)", dots.count, 41);
+  eq("아이콘이 마흔여섯 개다(탭바의 홈·학습 카드·설정, 설정 묶음의 팔레트, 핼러윈 · 크리스마스 · 설날 탭 아이콘 다섯씩 포함)", dots.count, 46);
   ok("모두 정사각이고 16칸 이상이다", dots.square === true, JSON.stringify(dots.sizes));
   ok("팔레트에 없는 색을 쓰지 않는다", dots.knownColors === true);
   ok("아이콘은 제 팔레트 색만 쓴다", dots.onlyIconPal === true);
@@ -2336,7 +2336,7 @@ const LEGACY = {
       closetOnSale = (it, today) => realOn(it, today || "2026-11-09");
       openCloset("home", "theme"); r.keep = !!card("hwnight");
       const own = data.closet.themes; data.closet.themes = []; renderCloset(); r.gone = [!!card("hwnight"), !!card("xmnight")];
-      closetOnSale = (it, today) => realOn(it, today || "2027-01-05"); renderCloset();
+      closetOnSale = (it, today) => realOn(it, today || "2027-03-01"); renderCloset();
       r.allGone = [...document.querySelectorAll("#cGrid [data-t]")].map(b => b.dataset.t).join(","); data.closet.themes = own;
       go("home");
       // 백업을 되살려도 산 테마는 치즈 · 옷처럼 따라간다
@@ -2662,7 +2662,7 @@ const LEGACY = {
       const c0 = cleanCloset({ cheese:-3, own:["beret","nope"], wear:{ head:"beret", face:"glasses", body:"mug" } });
       r.clean = [c0.cheese, c0.own.join(","), JSON.stringify(c0.wear)];
       r.items = CLOSET_ITEMS.filter(i => !i.rows.every(row => row.length === 28 && row.split("").every(ch => ch === "." || ch === "_" || MOUSE_PAL[ch]))).map(i => i.id);
-      r.ids = new Set(CLOSET_ITEMS.map(i => i.id)).size === CLOSET_ITEMS.length && CLOSET_ITEMS.length === 26;
+      r.ids = new Set(CLOSET_ITEMS.map(i => i.id)).size === CLOSET_ITEMS.length && CLOSET_ITEMS.length === 30;
       // 그리기 규칙
       data.closet = cleanCloset({ cheese:0, own:["beret","glasses","apron","mug"], wear:{ head:"beret", face:"glasses", body:"apron", hand:"mug" } });
       window.__amgijwiNative = true; document.documentElement.classList.add("dot");
@@ -2786,7 +2786,7 @@ const LEGACY = {
     });
     eq("옷장 정리: 음수 치즈는 0, 없는 아이템 · 안 가진 옷은 뺀다", r.clean, [0, "beret", '{"head":"beret"}']);
     eq("아이템 그림은 모두 28칸 너비이고 색이 정해져 있다", r.items, []);
-    ok("아이템 26개(핼러윈 6개 · 크리스마스 7개 포함), 이름이 겹치지 않는다", r.ids);
+    ok("아이템 30개(핼러윈 6개 · 크리스마스 7개 · 설날 4개 포함), 이름이 겹치지 않는다", r.ids);
     ok("머그를 들면 허리띠가 옆구리를 돌고, 머그 · 발은 앞치마 앞에 있다", r.beltSides && r.mugInFront && r.beret);
     ok("앞치마만 입으면 허리띠가 발 뒤로 지나간다", r.pawsFront);
     ok("치즈를 먹는 동안: 치즈는 앞치마에 가리지 않고, 머그는 내려놓는다", r.eatKeepsCheese && r.eatNoMug);
@@ -4198,6 +4198,131 @@ const LEGACY = {
     ok("닫으면 쥐돌이가 고맙다고 말한다", /다운로드 100번 고맙츄/.test(r.say), r.say);
   }
 
+  // ── 6-10q3. 1.5.8 설날: 설빔 · 양 뿔 · 설날 아침 테마 · 국악풍 곡 · 세뱃돈 · 덕담 ─────────
+  {
+    const r = await page.evaluate(async () => {
+      const r = {};
+      const backup = JSON.stringify(data);
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      window.__amgijwiNative = true; document.documentElement.classList.add("dot"); applyEnvText();
+      // 파는 기간: 크리스마스가 끝난 다음 날부터 2월 21일까지. 산 옷은 계속 입는다
+      const seolIds = CLOSET_ITEMS.filter(i => i.season === SEOL).map(i => i.id);
+      r.ids = seolIds.join(",");
+      r.sale = ["2026-12-31", "2027-01-01", "2027-02-21", "2027-02-22"].map(d => closetOnSale(closetItem("bokgeon"), d));
+      r.theme = ["2026-12-31", "2027-01-01", "2027-02-21", "2027-02-22"].map(d => closetOnSale(themeShopItem("seol"), d));
+      // 설빔: 몸 칸만 칠하고(색동 소매 · 노랑 저고리 · 빨간 고름), 복주머니를 들면 팔에도 색동 소매
+      const plain = dressRows(MOUSE.day, "stand", {}), sb = dressRows(MOUSE.day, "stand", {body: "seolbim"}), both = dressRows(MOUSE.day, "stand", {body: "seolbim", hand: "bokjumeoni"});
+      r.paint = [sb[22][1] === plain[22][1], sb[24].indexOf("8") >= 0 || sb[22].indexOf("8") >= 0, sb[25][13], sb[30][12], plain.slice(0, 20).join("") === sb.slice(0, 20).join("")];
+      r.pouchFront = both[27].indexOf("RR") >= 0 && both[28].indexOf("q") >= 0;
+      r.horn = dressRows(MOUSE.day, "stand", {head: "yanghorn"})[6].slice(0, 7);
+      // 달리면 색동 꽃잎이 흩날린다(눈송이와 같은 길)
+      const seol = closetItem("seolbim"), bits = [];
+      r.runFx = [runHasFx(seol), runHasFx(closetItem("bokgeon") && {run: {}})];
+      let svg = ""; for(let i = 0; i < 12; i++) svg += runFxSVG(seol, {x: 100, y: 100, flip: false, rows: RUN_SPR.s2}, i, bits, true);
+      r.petals = [bits.length > 0, /#D23C3C|#F08AA0/.test(svg)];
+      r.runRows = runDress(RUN_SPR.s2, [seol])[25].indexOf("Y") >= 0;
+      // 설날 아침 테마: 사야 쓰고, 색 · 탭 아이콘 · 홈 움직임
+      data.closet.themes = []; data.theme = "seol"; applyTheme(); r.notOwned = document.body.dataset.theme;
+      data.closet.themes = ["seol"]; applyTheme(); go("home"); await wait(60);
+      r.owned = [document.body.dataset.theme, getComputedStyle(document.body).getPropertyValue("--d-bg").trim().toUpperCase(),
+                 document.querySelector('meta[name="theme-color"]').getAttribute("content"), !!ICONS.home_sl && $("#tabs [data-ico='home']").innerHTML.indexOf(ICON_PAL.a) >= 0];
+      r.fx = [themeFxWanted(), !$("#themeFx").hidden];
+      themeFxDraw(true);
+      const cv = $("#themeFx"), px = cv.getContext("2d").getImageData(0, 0, cv.width, Math.min(cv.width, 40)).data;
+      let painted = 0; for(let i = 3; i < px.length; i += 4) if(px[i]) painted++;
+      r.drawn = painted > 50;
+      // 까치가 날아갔다 제자리로(약 6초 = 72장)
+      seolFlyer = null; seolNext = 1; themeFxDraw(true); r.fly = !!seolFlyer;
+      for(let i = 0; i < 80; i++) themeFxDraw(true); r.back = seolFlyer === null && seolNext > 80;
+      // 멈춘 그림에서는 날던 까치도 가지에, 아주 좁으면 가지 · 까치는 빼고 연만
+      seolFlyer = {k: 1, p: .4}; const ctx2 = cv.getContext("2d"); ctx2.clearRect(0, 0, cv.width, cv.height); seolDraw(ctx2, cv.width, cv.height, themeFxSpots(), false); r.still = seolFlyer === null;
+      const empty = {x: 10, y: 120, w: 150, h: 40, r: 160};
+      ctx2.clearRect(0, 0, cv.width, cv.height); seolDraw(ctx2, cv.width, cv.height, {top: 0, mouse: {x: 40, y: 10, w: 28, h: 40, r: 68}, greet: null, empty: empty}, false);
+      const cnt = (x, y, w, h) => { const d = ctx2.getImageData(x, y, w, h).data; let n = 0; for(let i = 3; i < d.length; i += 4) if(d[i]) n++; return n; };
+      r.narrow = [cnt(0, 0, 40, 30), cnt(empty.x + empty.w - 16, empty.y - 18, 12, 24) > 20];
+      seolFlyer = null; seolNext = 1;
+      ctx2.clearRect(0, 0, cv.width, cv.height); seolDraw(ctx2, cv.width, cv.height, {top: 0, mouse: {x: 60, y: 10, w: 28, h: 40, r: 88}, greet: null, empty: null}, true);
+      r.oneBird = seolFlyer && seolFlyer.k === 0; seolFlyer = null;
+      // 배경음: 설날 아침 테마면 국악풍 두 곡을 두 번씩(대금 · 가야금) 돌고 처음으로
+      r.bars = SEOL_SONGS.map(s => s.bars.every(b => b.reduce((a, n) => a + n[1], 0) === s.slots.length) && s.roots.length === s.bars.length);
+      data.sound = "all"; r.want = seolWanted();
+      const real = {daegeum, gayageum, gung, chae, jing}; const mel = [];
+      window.daegeum = m => mel.push("d" + m); window.gayageum = (m, t, d, v) => { if(v > 0.9) mel.push("g" + m); }; window.gung = () => {}; window.chae = () => {}; window.jing = () => {};
+      bgmStop(); bgm.on = true; audio(); bgm.seol = null; bgm.carol = null; bgmBar(); clearTimeout(bgm.timer);
+      r.first = [bgm.seol.song, bgm.seol.bar, bgm.seol.pass, mel[0][0]];
+      const total = SEOL_SONGS.reduce((a, s) => a + s.bars.length * 2, 0); const leads = new Set();
+      for(let k = 1; k < total; k++){ mel.length = 0; seolBar(); clearTimeout(bgm.timer); if(mel[0]) leads.add(mel[0][0]); }
+      r.loop = [bgm.seol.song, bgm.seol.bar, bgm.seol.pass, [...leads].sort().join("")];
+      startSession([data.drinks[0]]); mel.length = 0; seolBar(); clearTimeout(bgm.timer); r.studyMel = mel.length; go("home");
+      data.theme = "cream"; applyTheme(); window.rhodes = () => {}; window.bassNote = () => {}; bgmBar(); clearTimeout(bgm.timer); r.cafe = bgm.seol;
+      bgmStop(); Object.assign(window, real);
+      // 세뱃돈: 설 연휴(2/5 ~ 2/8)에 한 번 치즈 50개, 복주머니 장면
+      markHint("closet"); data.closet.sebae = ""; data.closet.cheese = 3;
+      r.days = ["2027-02-04", "2027-02-05", "2027-02-08", "2027-02-09", "2028-01-27"].map(d => sebaeDay(d));
+      const bk = backupJSON();
+      r.give = [sebaeHome("2027-02-06"), data.closet.cheese, data.closet.sebae];
+      r.again = [sebaeHome("2027-02-07"), data.closet.cheese];
+      data.closet.cheese = 60; applyBackup(bk, true);
+      r.restore = [data.closet.sebae, data.closet.cheese, sebaeHome("2027-02-07")];
+      r.clean = [cleanCloset({sebae: "x"}).sebae, cleanCloset({sebae: "2027"}).sebae];
+      r.fresh = (() => { const d = data.closet; const keep = [d.cheese, d.sebae, d.dl100]; d.dl100 = ""; d.sebae = "2027"; d.cheese = 50; const a = cloudLooksFresh(); d.cheese = 51; const b = cloudLooksFresh(); d.cheese = keep[0]; d.sebae = keep[1]; d.dl100 = keep[2]; return [a, b]; })();
+      clearTimeout(sebaeT); sebaeFx = null; homeSayList.length = 0;
+      data.closet.sebae = ""; data.closet.cheese = 5; bubbleSaidAt = 0; go("home"); sebaeHome("2027-02-06");
+      await wait(2100); const fx = $("#giftFx");
+      r.fxScene = [!!fx, !!fx && /#F08AA0/.test(fx.querySelector(".gfx-svg").innerHTML), fx ? fx.querySelector(".gfx-cap b").textContent : ""];
+      fx.click(); for(let i = 0; i < 60 && (fx.querySelectorAll(".gfx-cheese").length || !fx.querySelector(".gfx-chip.pop")); i++) await wait(100);
+      fx.click(); await wait(500); r.say = $("#mbubble").textContent.replace(/\n/g, " ");
+      if(typeof stopBdayParty === "function") stopBdayParty();
+      clearTimeout(sebaeT); sebaeFx = null; homeSayList.length = 0;
+      // 덕담: 1월 1일부터 설 연휴 끝까지(설 날짜를 모르는 해는 1월 첫 주)
+      r.newYear = [new Date(2026, 11, 31), new Date(2027, 0, 1), new Date(2027, 1, 8), new Date(2027, 1, 9), new Date(2028, 0, 7), new Date(2028, 0, 8)].map(newYearDays);
+      data.mastered = [liveDrinks()[0].id]; data.needReview = [];
+      const msgs = []; for(let d = 1; d <= 38; d++) msgs.push(situationCheer(new Date(2027, 0, d, 15), 0, {kind: "same"}).msg);
+      r.deok = [msgs.some(m => DEOKDAM.indexOf(m) >= 0), msgs.every(m => CHEERS.indexOf(m) < 0), liveDrinks().length > 1];
+      // 띠 덕담은 그해에만(2028년 1월 첫 주에는 양띠라고 하지 않는다)
+      const y28 = []; for(let d = 1; d <= 7; d++) y28.push(situationCheer(new Date(2028, 0, d, 15), 0, {kind: "same"}).msg);
+      r.zodiac = [msgs.some(m => m === DEOKDAM_YEAR["2027"]), y28.every(m => !/양띠/.test(m))];
+      delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
+      data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); applyTheme(); go("home");
+      return r;
+    });
+    eq("설날 아이템 네 가지", r.ids, "bokgeon,yanghorn,seolbim,bokjumeoni");
+    eq("설날 옷은 1/1 ~ 2/21 에 판다", r.sale, [false, true, true, false]);
+    eq("설날 아침 테마도 1/1 ~ 2/21", r.theme, [false, true, true, false]);
+    eq("설빔은 몸 칸만 칠한다(바깥은 그대로 · 고름 빨강 · 허리띠 · 머리는 그대로)", r.paint, [true, true, "8", "9", true]);
+    ok("복주머니를 들면 금빛 매듭 주머니가 앞에 보인다", r.pouchFront);
+    eq("양 뿔은 귀 바깥에 말린다", r.horn, "4U4.4U4");
+    eq("설빔만 달릴 때 효과가 있다", r.runFx, [true, false]);
+    eq("달리면 색동 꽃잎이 생겨 흩날린다", r.petals, [true, true]);
+    ok("달릴 때도 저고리를 입는다", r.runRows);
+    eq("안 산 설날 아침 테마는 기본으로 그린다", r.notOwned, "cream");
+    eq("산 설날 아침 테마: 한지색 바탕 · 상태 막대 색 · 탭 아이콘", r.owned, ["seol", "#F4ECDD", "#F4ECDD", true]);
+    eq("홈에서 움직임이 켜진다", r.fx, [true, true]);
+    ok("감나무 가지 · 까치를 그린다", r.drawn);
+    ok("까치가 날아오른다", r.fly);
+    ok("날아간 까치는 돌아와 앉고 다음 비행을 기다린다", r.back);
+    ok("멈춘 그림에서는 날던 까치도 가지에 앉는다", r.still);
+    eq("아주 좁으면 가지 · 까치는 빼고 연은 그린다", r.narrow, [0, true]);
+    ok("두 마리가 겹칠 만큼 좁으면 한 마리만 난다", r.oneBird);
+    eq("두 곡 모두 마디 길이가 장단과 맞다", r.bars, [true, true]);
+    ok("설날 아침 테마에서 국악풍 곡", r.want);
+    eq("첫 곡 첫 마디는 대금이 가락", r.first, [0, 1, 0, "d"]);
+    eq("두 곡을 대금 · 가야금으로 두 번씩 돌고 처음으로", r.loop, [0, 0, 0, "dg"]);
+    eq("학습 화면에서는 가락을 쉰다", r.studyMel, 0);
+    eq("테마를 바꾸면 카페 배경음으로", r.cafe, null);
+    eq("세뱃돈 날짜는 2027년 설 연휴뿐", r.days, [false, true, true, false, false]);
+    eq("설 연휴에 치즈 50개, 받은 해", r.give, [true, 53, "2027"]);
+    eq("그해 한 번만", r.again, [false, 53]);
+    eq("받기 전 백업을 되살리면 세뱃돈을 얹고 다시 주지는 않는다", r.restore, ["2027", 53, false]);
+    eq("기록 거르기", r.clean, ["", "2027"]);
+    eq("세뱃돈만 있으면 새 기기로 본다", r.fresh, [true, false]);
+    eq("복주머니 장면이 뜬다", r.fxScene, [true, true, "새해 복 많이 받으츄!세뱃돈이 왔츄"]);
+    ok("닫으면 쥐돌이가 새해 인사", /새해 복 많이 받으츄/.test(r.say), r.say);
+    eq("덕담 기간", r.newYear, [false, true, true, false, true, false]);
+    eq("새해엔 평범한 응원 대신 덕담", r.deok, [true, true, true]);
+    eq("띠 덕담은 그해에만", r.zodiac, [true, true]);
+  }
+
   // ── 6-10s. 1.5 업데이트 고마워 치즈 ──────────────────────────
   {
     const r = await page.evaluate(async () => {
@@ -4380,7 +4505,7 @@ const LEGACY = {
       delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText(); go("home");
       return r;
     });
-    eq("1.5.5 는 기본 아이콘이 크리스마스", r.baseNow, "xmas");
+    eq("1.5.8 은 기본 아이콘을 원래 그림으로 되돌렸다", r.baseNow, "default");
     eq("기본 아이콘이 크리스마스인 동안은 묻지도 칸을 보이지도 청하지도 않는다", r.base, [false, "none", 0, ""]);
     eq("아이콘을 바꿀 수 없는 기기면 묻지도 칸을 보이지도 않는다", r.unsupported, [false, "none", 0]);
     eq("11월 25일 전에는 묻지 않는다", r.nov, [false, "none"]);

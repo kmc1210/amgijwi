@@ -24,11 +24,14 @@ const HALLOWEEN = {name:"핼러윈", until:"2026-11-08"};
 /* from: 그 날부터 판다(핼러윈이 끝난 다음 날 — 한정 아이템이 두 철 섞여 맨 앞을 다 차지하지 않게).
    tag: 옷장 칸의 좁은 한정 표시에 쓰는 짧은 이름, cls: 그 표시의 색(dot.css) */
 const XMAS = {name:"크리스마스", tag:"성탄", from:"2026-11-09", until:"2026-12-31", cls:"xm"};
+/* 설날(1.5.8): 크리스마스가 끝난 다음 날부터 설(2027-02-06) 지나 2주까지 */
+const SEOL = {name:"설날", tag:"설", from:"2027-01-01", until:"2027-02-21", cls:"sl"};
 /* 치즈로 사는 테마. 옷장 "테마" 칸에서 미리 보고 사고 고른다. 기간 한정은 그 날까지만 팔고, 산 것은 계속 쓴다.
    색은 dot.css 의 body[data-theme="…"], 홈의 움직임은 themefx.js, 탭 아이콘은 core.js 의 ICONS["…_hw"] */
 const THEME_SHOP = [
   {id:"hwnight", name:"핼러윈 밤", price:100, season:HALLOWEEN},
-  {id:"xmnight", name:"크리스마스 밤", price:100, note:"눈이 내리고, 배경음을 켜 두면 캐롤이 흘러요.", season:XMAS}];
+  {id:"xmnight", name:"크리스마스 밤", price:100, note:"눈이 내리고, 배경음을 켜 두면 캐롤이 흘러요.", season:XMAS},
+  {id:"seol", name:"설날 아침", price:100, note:"까치가 앉았다 날아가고, 배경음을 켜 두면 국악풍 곡이 흘러요.", season:SEOL}];
 /* 옷장 "테마" 칸(1.5.3): 무료 테마도 같이 보이고, 누르면 바로 바뀐다. 치즈 테마는 사기 전에 옷장 · 홈에서 미리 본다.
    카드의 작은 홈 그림 색: 바탕 · 진도 카드 · 탭 줄 · 외곽선 · 강조 (dot.css 의 각 테마 팔레트에서) */
 const THEME_FREE = [{id:"auto", name:"자동"}, {id:"cream", name:"기본"}, {id:"dark", name:"다크"}, {id:"green", name:"그린"}];
@@ -37,7 +40,8 @@ const THEME_MINI = {
   dark:    ["#141210", "#43301F", "#1B1714", "#8A7A6A", "#C97F4B"],
   green:   ["#E3EDE4", "#1B5B3C", "#F6FAF5", "#23503A", "#1E6B45"],
   hwnight: ["#1C1424", "#3B2A4A", "#221A2B", "#9A7FB5", "#E8822A"],
-  xmnight: ["#0F1E1A", "#1E3B33", "#13241F", "#C9A85A", "#D23C3C"]};
+  xmnight: ["#0F1E1A", "#1E3B33", "#13241F", "#C9A85A", "#D23C3C"],
+  seol:    ["#F4ECDD", "#2F4A7A", "#FFFDF7", "#2F3448", "#C8403A"]};
 function themeShopItem(id){ return THEME_SHOP.filter(t=>t.id === id)[0] || null; }
 function themeOwned(id){ return data.closet.themes.indexOf(id) >= 0; }
 
@@ -409,7 +413,73 @@ const CLOSET_ITEMS = [
       ".......ddczzzzzzzzcdd.......",
       ".............TT............."],
     glow:{"8":"f", "R":"e"}, glowMid:{"8":"=", "R":"~"},
-    perk:"가끔 전구가 반짝여요"}
+    perk:"가끔 전구가 반짝여요"},
+  /* ---- 설날(1.5.8) ---- */
+  /* 검은 복건: 정수리를 덮고 금박 무늬 띠, 뒤(오른쪽)로 자락이 늘어진다 */
+  {id:"bokgeon", slot:"head", name:"복건", price:50, y:0, season:SEOL, rows:[
+      "......_____KKKKKK_____......",
+      "......___KKKDDDDKKK___......",
+      "......__KKDDKKKKKKKK__......",
+      "......_KKDKKKKKKKKKKK_K.....",
+      "......KKKKKKKKKKKKKKKKKK....",
+      "......KKKKKKKKKKKKKKKKDK....",
+      "......KRKKRKKRKKRKKRKKKq....",
+      "......KKKKKKKKKKKKKKKK.K...."]},
+  /* 정미년(2027) 양 뿔 머리띠: 귀 바깥에 동그랗게 말린 뿔, 귀 밑동을 지나는 분홍 띠 */
+  {id:"yanghorn", slot:"head", name:"양 뿔 머리띠", price:40, y:3, season:SEOL, rows:[
+      "..4444................4444..",
+      ".4UUUU4..............4UUUU4.",
+      "4U6446UQPQQQQQQQQQQPQU6446U4",
+      "4U4.4U4..............4U4.4U4",
+      "4U64UU4..............4UU46U4",
+      ".46UU4................4UU64.",
+      "..444..................444.."]},
+  /* 색동 설빔: 색동 소매 · 노랑 저고리(흰 깃 · 빨간 고름) · 남색 쾌자 · 허리띠 · 파란 바지. 몸 칸(w c)에만 칠한다.
+     달리면 등 뒤로 색동 꽃잎이 흩날린다(run.petals) */
+  {id:"seolbim", slot:"body", name:"색동 설빔", price:120, y:22, season:SEOL, rows:[
+      "888888DDKhYYYYYYYYhKDD888888",
+      "YYYYYYDDKYhYYYYYYhYKDDYYYYYY",
+      "aaaaaaDDKYYhYYYYhYYKDDaaaaaa",
+      "vvvvvvDDKYYY8888YYYKDDvvvvvv",
+      "PPPPPPDDKYYYY88YYYYKDDPPPPPP",
+      "888888DDKYYYY88YYYYKDD888888",
+      "YYYYYYDDKYYYY88YYYYKDDYYYYYY",
+      "aaaaaaDDKYYYY88YYYYKDDaaaaaa",
+      "9999999999999999999999999999",
+      "DDDDDDDDKbbbbbbbbbbKDDDDDDDD",
+      "DDDDDDDDKbbbbbbbbbbKDDDDDDDD",
+      "DDDDDDDDKbbbbbbbbbbKDDDDDDDD",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bbbbbbbbbSSSSSSSSSSbbbbbbbbb"],
+    perk:"달리면 색동 꽃잎이 흩날려요",
+    run:{y:22, cells:"wc", petals:true, rows:[
+        "hhhhhhhhYY88888KDDDDDDDDDDDD",
+        "hhhhhhhhYYYYYYYKDDDDDDDDDDDD",
+        "YYYYYYYY88aaaaaKDDDDDDDDDDDD",
+        "YYYYYYYY88vvvvvKDDDDDDDDDDDD",
+        "YYYYYYYY88PPPPPKDDDDDDDDDDDD",
+        "YYYYYYYY8888888KDDDDDDDDDDDD",
+        "YYYYYYYY88YYYYYKDDDDDDDDDDDD",
+        "YYYYYYYY88aaaaaKDDDDDDDDDDDD",
+        "9999999999999999999999999999",
+        "bbbbbbbbbbbbbbbKDDDDDDDDDDDD",
+        "bbbbbbbbbbbbbbbKDDDDDDDDDDDD",
+        "bbbbbbbbbbbbbbbKDDDDDDDDDDDD",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSS"]}},
+  /* 두 손으로 드는 복주머니: 분홍 주머니 · 금빛 매듭 */
+  {id:"bokjumeoni", slot:"hand", name:"복주머니", price:30, y:22, season:SEOL, rows:[
+      "............PPPP............",
+      "...........QP0PPQ...........",
+      "............RRRR............",
+      "owcwww.....QPPPPQ.....wwwcwo",
+      ".ocwww....QPPPPPPQ....wwwco.",
+      ".owcww.ppcPPRRRRPPcpp.wwcwo.",
+      "ocwwww.ppcPRRqqRRPcpp.wwwwco",
+      ".owcww.ppcPPRRRRPPcpp.wwcwo.",
+      ".ocwww.ddcQPPPPPPQcdd.wwwco.",
+      "...........QQQQQQ..........."]}
 ];
 /* 치즈: 한 바퀴 +1(하루 10개까지), 7일 연속 접속 +5.
    한 바퀴는 5장 이상이어야 친다 — 한 장짜리 바퀴를 열 번 넘겨 몇 초 만에 하루치를 받던 구멍을 막는다.
@@ -443,6 +513,8 @@ function cleanCloset(c){
     xmasGift: /^\d{4}$/.test(String(c.xmasGift)) ? String(c.xmasGift) : "",
     /* 다운로드 100번 기념 선물을 받았나 */
     dl100: c.dl100 === "1" ? "1" : "",
+    /* 세뱃돈 치즈를 받은 해(설 연휴에 한 번) */
+    sebae: /^\d{4}$/.test(String(c.sebae)) ? String(c.sebae) : "",
     /* 업데이트 치즈를 받은(본) 버전의 앞 두 자리 */
     verSeen: /^\d+\.\d+$/.test(String(c.verSeen)) ? String(c.verSeen) : "",
     /* 주간 할 일을 다 끝내 치즈를 받은 날(하루 한 번 — todo.js) */
@@ -702,6 +774,7 @@ function restoreCloset(bk){
   if(now.adDay === today && (c.adDay !== today || c.adCount < now.adCount)){ c.adDay = today; c.adCount = now.adCount; }
   if(now.xmasGift > c.xmasGift) c.xmasGift = now.xmasGift;      // 올해 선물을 받았으면 예전 백업을 되살려도 다시 받지 않는다
   if(now.dl100 && !c.dl100){ c.dl100 = now.dl100; c.cheese += DL100_CHEESE; }   // 100번 기념 선물은 한 번만 — 받기 전 백업을 되살리면 받은 치즈를 얹어 준다
+  if(now.sebae > c.sebae){ c.sebae = now.sebae; c.cheese += SEBAE_CHEESE; }      // 세뱃돈도 그해 한 번만 — 받기 전 백업을 되살리면 받은 치즈를 얹어 준다
   return c;
 }
 
@@ -776,6 +849,39 @@ function dl100FxGo(){
   const to = Math.max(data.closet.cheese, DL100_CHEESE);
   if(!playGiftFx({tag: "100", title: "다운로드 100번 기념\n선물이 왔츄!", done: "치즈 " + DL100_CHEESE + "개 선물이츄!\n고맙츄",
                   from: to - DL100_CHEESE, to: to, after: dl100Say})) dl100Say();      // 숫자는 선물 100개만큼만 센다(기다리는 사이 백업을 되살려도)
+}
+
+/* ---------- 세뱃돈 치즈 (1.5.8) ----------
+   설 연휴(2027년 2월 5 ~ 8일)에 홈을 열면 치즈 50개. 그해 한 번(받은 해를 data.closet.sebae 에 적어 백업을 따라간다).
+   다운로드 100번 선물과 같은 선물 장면(giftfx.js)에 상자 대신 복주머니. 통신 없이 날짜로만 정한다 */
+const SEBAE_CHEESE = 50, SEBAE_DAYS = {"2027": ["2027-02-05", "2027-02-08"]};
+function sebaeDay(today){
+  today = today || ymd(new Date());
+  const d = SEBAE_DAYS[today.slice(0, 4)];
+  return !!d && today >= d[0] && today <= d[1];
+}
+function sebaeDue(today){ today = today || ymd(new Date()); return isDot() && sebaeDay(today) && data.closet.sebae !== today.slice(0, 4); }
+let sebaeT = null, sebaeFx = null;
+function sebaeHome(today){
+  today = today || ymd(new Date());
+  if(!sebaeDue(today)){ if(sebaeFx) sebaeFxSoon(); return false; }
+  data.closet.sebae = today.slice(0, 4); data.closet.cheese += SEBAE_CHEESE; persist();     // 치즈는 먼저 넣는다
+  sebaeFx = true;
+  sebaeFxSoon();
+  return true;
+}
+function sebaeSay(){ homeSay("새해 복 많이 받으츄! 세뱃돈 치즈 " + SEBAE_CHEESE + "개츄"); homeSayFlush(); }
+function sebaeFxSoon(){ clearTimeout(sebaeT); sebaeT = setTimeout(sebaeFxGo, 1900); }
+function sebaeFxGo(){
+  if(!sebaeFx) return;
+  if(bdayHidden() || $("#sheet").classList.contains("on") || giftFxBusy() || dl100Fx){
+    if($("#s-home").classList.contains("active")) sebaeT = setTimeout(sebaeFxGo, 800);
+    return;
+  }
+  sebaeFx = null;
+  const to = Math.max(data.closet.cheese, SEBAE_CHEESE);
+  if(!playGiftFx({box: "pouch", tag: "", title: "새해 복 많이 받으츄!\n세뱃돈이 왔츄", done: "세뱃돈 치즈 " + SEBAE_CHEESE + "개츄!\n올해도 같이 외우자츄",
+                  from: to - SEBAE_CHEESE, to: to, after: sebaeSay})) sebaeSay();
 }
 
 /* ---------- 홈 말풍선 차례 ----------
@@ -984,6 +1090,10 @@ function runSquash(rows, src){
   return runSquashMemo.get(rows);
 }
 const RUN_SNOW = [["..S..", ".ShS.", "ShhhS", ".ShS.", "..S.."], [".S.", "ShS", ".S."]];
+/* 색동 설빔의 꽃잎: 색동 다섯 색, 두 칸짜리 잎 */
+const RUN_PETALS = ["8", "Y", "a", "v", "P"].map(c=>[c + c, "." + c]);
+/* 달릴 때 따라오는 효과(자락 · 눈송이 · 꽃잎)가 있는 옷인가 */
+function runHasFx(it){ return !!(it.run.tail || it.run.snow || it.run.petals); }
 /* 망토 자락 · 목도리 끝 · 따라오는 박쥐 · 떨어지는 눈송이. 달리기 층(#panicLayer) 전체 그림(mascot.js 의 runLane 이 감싼다)에 들어갈 조각. 한 칸 = 2px(쥐돌이 56×80 과 같다).
    bats 는 박쥐 자리(부드럽게 따라오도록 그릴 때마다 조금씩 다가간다) */
 function runFxSVG(it, f, i, bats, side){
@@ -996,13 +1106,17 @@ function runFxSVG(it, f, i, bats, side){
     if(side !== false) px(t, f.flip ? f.x + (28 - 18 - t[0].length)*2 : f.x + 18*2, f.y + (18 + (RUN_DY.get(f.rows) || 0))*2, f.flip);
   }
   /* 눈송이: 달리는 동안 등 뒤에서 생겨 흔들리며 떨어진다. bats 자리에 눈송이 목록을 둔다 */
-  if(it.run.snow){
-    if(side !== false && i % 4 === 0) bats.push({x: f.flip ? f.x - 6 : f.x + 52, y: f.y + 20 + (i*7) % 40, a: 0, big: i % 8 === 0});
+  /* 꽃잎은 눈송이처럼 생겨 뒤로 조금 밀리며 천천히 흩날린다 */
+  if(it.run.snow || it.run.petals){
+    const petal = !!it.run.petals, away = f.flip ? -1 : 1;
+    if(side !== false && i % (petal ? 3 : 4) === 0) bats.push({x: f.flip ? f.x - 6 : f.x + 52, y: f.y + 20 + (i*7) % 40, a: 0, big: i % 8 === 0, c: Math.floor(i / 3) % RUN_PETALS.length});
     for(let k = bats.length - 1; k >= 0; k--){
       const s = bats[k];
-      s.a++; s.y += 1.5; s.x += Math.sin(s.a / 3);
+      s.a++;
+      if(petal){ s.y += 1; s.x += away * 0.8 + Math.sin(s.a / 2.5) * 1.4; }
+      else { s.y += 1.5; s.x += Math.sin(s.a / 3); }
       if(s.a >= 30) bats.splice(k, 1);
-      else px(RUN_SNOW[s.big ? 0 : 1], Math.round(s.x), Math.round(s.y), false);
+      else px(petal ? RUN_PETALS[s.c] : RUN_SNOW[s.big ? 0 : 1], Math.round(s.x), Math.round(s.y), false);
     }
     return out;
   }
@@ -1078,7 +1192,7 @@ function closetRun(){
   const k = mr.width / 56;                                           // 무대 쥐돌이(140px) ÷ 달리기 그림(56px)
   const W = Math.round(sr.width / k), H = Math.round(sr.height / k);
   const home = {x: Math.round((mr.left - sr.left) / k), y: Math.round((mr.top - sr.top) / k)};
-  const wear = runWear(closetStageWear()), cape = wear.filter(it=>it.run.tail || it.run.snow)[0];
+  const wear = runWear(closetStageWear()), cape = wear.filter(runHasFx)[0];
   const front = {}; wear.forEach(it=>{ front[it.slot] = it.id; });  // 돌아설 때도 달리기용 그림이 있는 옷만(홈의 runLane 과 같다)
   const bats = cape && cape.run.bats ? [0, 1, 2].map(()=>({x: null, y: null})) : [];
   /* 제자리에서 오른쪽 끝과 왼쪽 끝을 두 번 오가고(끝에서 정면을 보고 돌아선다) 제자리로. 무대가 좁아 잔걸음으로 두 바퀴. 몸놀림은 홈(lanePlan)과 같다 */
@@ -1218,7 +1332,7 @@ function themeMini(id){
   const bg = c ? c[0] : "linear-gradient(135deg, #F3E9DC 50%, #141210 50%)";
   const p = c || THEME_MINI.cream;
   return `<span class="tmini" style="background:${bg};box-shadow:0 0 0 2px ${p[3]}">
-    <i class="tl" style="background:${id === "xmnight" ? "repeating-linear-gradient(90deg,#E8504A 0 4px,#F2C766 4px 8px,#5FB86A 8px 12px,#5AA0E0 12px 16px)" : p[4]}"></i>
+    <i class="tl" style="background:${id === "xmnight" ? "repeating-linear-gradient(90deg,#E8504A 0 4px,#F2C766 4px 8px,#5FB86A 8px 12px,#5AA0E0 12px 16px)" : id === "seol" ? "repeating-linear-gradient(90deg,#D23C3C 0 3px,#F5C33F 3px 6px,#4E9A6E 6px 9px,#5A86C8 9px 12px,#F08AA0 12px 15px)" : p[4]}"></i>
     <i class="tc" style="background:${p[1]};box-shadow:0 0 0 2px ${p[3]}"></i><i class="tt" style="background:${p[2]};box-shadow:0 -2px 0 0 ${p[3]}"></i></span>`;
 }
 function themeCards(){

@@ -1,5 +1,5 @@
 /* 암기쥐 — 선물 상자 장면 (1.5.7 · 앱 전용 · 도트 화면)
-   다운로드 100번 고마워 선물처럼 "치즈를 선물할 때" 홈 위에 잠깐 띄운다:
+   다운로드 100번 고마워 선물 · 세뱃돈(o.box "pouch" — 복주머니)처럼 "치즈를 선물할 때" 홈 위에 잠깐 띄운다:
    선물 상자가 위에서 통 떨어져 들썩이고 → 누르면(가만히 두면 잠시 뒤 저절로) 뚜껑이 날아가며 반짝이 →
    치즈가 솟아올라 위쪽 치즈 칸으로 하나씩 날아 들어가 숫자가 오르고 → 생일 폭죽 · 색종이(birthday.js) → 누르면 닫는다.
    치즈는 장면 전에 이미 data 에 들어가 있다(장면을 보다 앱을 꺼도 잃지 않게). 장면은 보여 주기만 한다.
@@ -21,6 +21,22 @@ function giftBoxSVG(){
   return `<svg class="gfx-svg" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"><g class="gfx-lid">${lid}</g><g>${body}</g></svg>`;
 }
 
+/* 16 × 14 도트 복주머니(세뱃돈 — closet.js 의 sebaeFxGo). 매듭 · 끈(0~4행)이 "뚜껑"이라 열면 날아간다 */
+const GIFT_POUCH = [".....OOOOOO.....", "....OGGgGGGO....", ".....OOggOO.....", "......OPPO......", ".....OQPPQO.....",
+  "....OOPPPPOO....", "...OPPPPPPPPO...", "..OPPPPGGPPPPO..", ".OPPPPGggGPPPPO.", ".OPPPGgYYgGPPPO.", ".OPPPPGggGPPPPO.", ".OPPPPPGGPPPPPO.", "..OQQPPPPPPQQO..", "...OOOOOOOOOO..."];
+const GIFT_POUCH_PAL = {O:"#4A423A", P:"#F08AA0", Q:"#B8455F", G:"#F7CE66", g:"#D9A43A", Y:"#FFF3C4"};
+function giftPouchSVG(){
+  const part = (a, b)=>{
+    let out = "";
+    for(let y = a; y < b; y++){ const r = GIFT_POUCH[y]; for(let x = 0; x < r.length;){
+      const ch = r[x]; let n = 1; while(x + n < r.length && r[x + n] === ch) n++;
+      if(ch !== ".") out += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${GIFT_POUCH_PAL[ch]}"/>`;
+      x += n; } }
+    return out;
+  };
+  return `<svg class="gfx-svg" viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"><g class="gfx-lid">${part(0, 5)}</g><g>${part(5, 14)}</g></svg>`;
+}
+
 /* from → to : 치즈 칸 숫자를 어디서부터 올릴지. title · done: 상자 아래 글 두 줄(닫기 전 · 연 뒤) */
 function playGiftFx(o){
   if(giftFxOn || !isDot()) return false;
@@ -29,7 +45,7 @@ function playGiftFx(o){
   const root = document.createElement("div");
   root.id = "giftFx"; root.className = calm ? "calm" : "";
   root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", o.title.replace(/\n/g, " "));
-  root.innerHTML = '<div class="gfx-stage"><div class="gfx-box">' + giftBoxSVG() + '<i class="gfx-tag">' + esc(o.tag || "") + '</i></div></div>' +
+  root.innerHTML = '<div class="gfx-stage"><div class="gfx-box">' + (o.box === "pouch" ? giftPouchSVG() : giftBoxSVG()) + '<i class="gfx-tag">' + esc(o.tag || "") + '</i></div></div>' +
     '<p class="gfx-cap"><b>' + esc(o.title).replace(/\n/g, "<br>") + '</b><span>눌러서 열어 보자츄</span></p>';
   document.body.appendChild(root);
   const box = root.querySelector(".gfx-box"), cap = root.querySelector(".gfx-cap");
