@@ -153,43 +153,48 @@ function sfxSpr(ctx, rows, x, y, flip){
 let seolFlyer = null, seolNext = 60;
 function seolDraw(ctx, W, H, sp, moving){
   const top = sp.top, t = fxTick, m = sp.mouse;
-  /* 감나무 가지: 왼쪽 끝에서 인사말 위 빈 하늘로 뻗는다(쥐돌이 · 글자와 안 겹치게). 까치밥 감 세 알 */
+  if(!moving) seolFlyer = null;             // 멈춘 그림(동작 줄이기)에서는 두 마리 다 가지에
+  /* 감나무 가지: 왼쪽 끝에서 인사말 위 빈 하늘로 뻗는다(쥐돌이 · 글자와 안 겹치게). 까치밥 감 세 알.
+     쥐돌이가 너무 왼쪽이면(아주 좁은 화면) 가지 · 까치는 빼고 연만 */
   const bx1 = Math.min(78, (m ? m.x : W) - 12), by = top + 8;
-  if(bx1 < 40) return;                      // 쥐돌이가 너무 왼쪽이면(아주 좁은 화면) 그리지 않는다
-  const yAt = x=>by + Math.round(x * 0.06 + Math.sin(x / 7));
-  for(let x = 0; x < bx1; x++){
-    const y = yAt(x); ctx.fillStyle = SFX_PAL.T; ctx.fillRect(x, y, 1, x < bx1 * .5 ? 2 : 1);
-    if(x % 3 === 0){ ctx.fillStyle = SFX_PAL.t; ctx.fillRect(x, y, 1, 1); }
-  }
-  [[18, -4], [44, -3], [60, 4]].filter(b=>b[0] < bx1 - 4).forEach(b=>{
-    ctx.fillStyle = SFX_PAL.T; for(let k = 1; k <= Math.abs(b[1]); k++) ctx.fillRect(b[0] + k, yAt(b[0]) + (b[1] < 0 ? -k : k), 1, 1);
-  });
-  [[8, 3], [34, 3], [bx1 - 8, 2]].forEach(a=>{
-    const x = a[0], y = yAt(x) + a[1];
-    ctx.fillStyle = SFX_PAL.g; ctx.fillRect(x + 1, y - 1, 2, 1);
-    ctx.fillStyle = SFX_PAL.o; ctx.fillRect(x, y, 4, 3); ctx.fillRect(x + 1, y + 3, 2, 1);
-    ctx.fillStyle = SFX_PAL.O; ctx.fillRect(x + 1, y + 1, 1, 1);
-  });
-  /* 앉은 까치 두 마리(오른쪽을 본다). 꼬리 까딱 · 가끔 고개를 돌리고 · 가끔 콩 뛴다 */
-  const birds = [{x: 14, k: 0}, {x: Math.min(48, bx1 - 20), k: 1}];
-  birds.forEach(b=>{
-    if(seolFlyer && seolFlyer.k === b.k) return;
-    const ph = Math.floor(t / 2) + b.k * 37;
-    const look = moving && ph % 90 > 70, bob = moving && ph % 16 < 4, hop = moving && ph % 140 > 134 ? -2 : 0;
-    sfxSpr(ctx, look ? SFX_LOOK : SFX_SIT[bob ? 1 : 0], b.x, yAt(b.x + 8) - 10 + hop, true);
-  });
-  /* 8~12초마다 한 마리가 날아올라 오른쪽 하늘로 나갔다가 돌아와 제자리에 앉는다(약 6초) */
-  if(moving){
-    if(!seolFlyer && --seolNext <= 0){ const k = Math.random() < .5 ? 0 : 1; seolFlyer = {k: k, p: 0}; }
-    if(seolFlyer){
-      const f = seolFlyer, x0 = birds[f.k].x, y0 = yAt(x0 + 8) - 10;
-      f.p += 1 / 72;
-      const p = f.p, out = p < .5;
-      const x = out ? x0 + p * 2 * (W + 20 - x0) : W + 20 - (p - .5) * 2 * (W + 20 - x0);
-      const y = y0 - Math.sin(p * Math.PI) * 10 - (out ? 0 : 4 * Math.sin((p - .5) * 2 * Math.PI));
-      if(p < .03 || p > .97) sfxSpr(ctx, SFX_SIT[0], x0, y0, true);
-      else sfxSpr(ctx, SFX_FLY[Math.floor(t / 3) % 2], x, y, out);
-      if(p >= 1){ seolFlyer = null; seolNext = 95 + Math.floor(Math.random() * 50); }
+  if(bx1 >= 40){
+    const yAt = x=>by + Math.round(x * 0.06 + Math.sin(x / 7));
+    for(let x = 0; x < bx1; x++){
+      const y = yAt(x); ctx.fillStyle = SFX_PAL.T; ctx.fillRect(x, y, 1, x < bx1 * .5 ? 2 : 1);
+      if(x % 3 === 0){ ctx.fillStyle = SFX_PAL.t; ctx.fillRect(x, y, 1, 1); }
+    }
+    [[18, -4], [44, -3], [60, 4]].filter(b=>b[0] < bx1 - 4).forEach(b=>{
+      ctx.fillStyle = SFX_PAL.T; for(let k = 1; k <= Math.abs(b[1]); k++) ctx.fillRect(b[0] + k, yAt(b[0]) + (b[1] < 0 ? -k : k), 1, 1);
+    });
+    [[8, 3], [34, 3], [bx1 - 8, 2]].forEach(a=>{
+      const x = a[0], y = yAt(x) + a[1];
+      ctx.fillStyle = SFX_PAL.g; ctx.fillRect(x + 1, y - 1, 2, 1);
+      ctx.fillStyle = SFX_PAL.o; ctx.fillRect(x, y, 4, 3); ctx.fillRect(x + 1, y + 3, 2, 1);
+      ctx.fillStyle = SFX_PAL.O; ctx.fillRect(x + 1, y + 1, 1, 1);
+    });
+    /* 앉은 까치(오른쪽을 본다). 꼬리 까딱 · 가끔 고개를 돌리고 · 가끔 콩 뛴다. 두 마리가 겹칠 만큼 좁으면 한 마리만 */
+    const birds = [{x: 14, k: 0}];
+    if(bx1 - 20 >= 32) birds.push({x: Math.min(48, bx1 - 20), k: 1});
+    if(seolFlyer && !birds[seolFlyer.k]) seolFlyer = null;
+    birds.forEach(b=>{
+      if(seolFlyer && seolFlyer.k === b.k) return;
+      const ph = Math.floor(t / 2) + b.k * 37;
+      const look = moving && ph % 90 > 70, bob = moving && ph % 16 < 4, hop = moving && ph % 140 > 134 ? -2 : 0;
+      sfxSpr(ctx, look ? SFX_LOOK : SFX_SIT[bob ? 1 : 0], b.x, yAt(b.x + 8) - 10 + hop, true);
+    });
+    /* 8~12초마다 한 마리가 날아올라 오른쪽 하늘로 나갔다가 돌아와 제자리에 앉는다(약 6초) */
+    if(moving){
+      if(!seolFlyer && --seolNext <= 0) seolFlyer = {k: Math.floor(Math.random() * birds.length), p: 0};
+      if(seolFlyer){
+        const f = seolFlyer, x0 = birds[f.k].x, y0 = yAt(x0 + 8) - 10;
+        f.p += 1 / 72;
+        const p = f.p, out = p < .5;
+        const x = out ? x0 + p * 2 * (W + 20 - x0) : W + 20 - (p - .5) * 2 * (W + 20 - x0);
+        const y = y0 - Math.sin(p * Math.PI) * 10 - (out ? 0 : 4 * Math.sin((p - .5) * 2 * Math.PI));
+        if(p < .03 || p > .97) sfxSpr(ctx, SFX_SIT[0], x0, y0, true);
+        else sfxSpr(ctx, SFX_FLY[Math.floor(t / 3) % 2], x, y, out);
+        if(p >= 1){ seolFlyer = null; seolNext = 95 + Math.floor(Math.random() * 50); }
+      }
     }
   }
   /* 방패연: "다시 볼 메뉴" 빈칸 오른쪽 위(크리스마스의 작은 트리 자리). 바람에 흔들리고 꼬리가 나부낀다 */

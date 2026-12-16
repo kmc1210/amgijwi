@@ -407,7 +407,7 @@ function pbus(panv){
   p.pan.value = panv; pre.connect(p); p.connect(g);
   return pre;
 }
-/* 잡음 한 조각(1초)을 한 번만 만들어 두고 아무 자리부터 잘라 쓴다 */
+/* 잡음 한 조각(1초)을 한 번만 만들어 두고 아무 자리부터 되풀이해 쓴다 */
 let seolNoise = null;
 function seolNoiseSrc(){
   if(!seolNoise){
@@ -415,7 +415,7 @@ function seolNoiseSrc(){
     const d = seolNoise.getChannelData(0);
     for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  const src = actx.createBufferSource(); src.buffer = seolNoise; return src;
+  const src = actx.createBufferSource(); src.buffer = seolNoise; src.loop = true; return src;      // 긴 음의 숨소리도 끊기지 않게 돈다
 }
 function gayageum(m, t, dur, vel, panv){
   const f = mhz(m), end = t + Math.min(2.4, Math.max(0.5, dur * 1.5)), g = pbus(panv);

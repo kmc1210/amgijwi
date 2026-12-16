@@ -4234,6 +4234,15 @@ const LEGACY = {
       // 까치가 날아갔다 제자리로(약 6초 = 72장)
       seolFlyer = null; seolNext = 1; themeFxDraw(true); r.fly = !!seolFlyer;
       for(let i = 0; i < 80; i++) themeFxDraw(true); r.back = seolFlyer === null && seolNext > 80;
+      // 멈춘 그림에서는 날던 까치도 가지에, 아주 좁으면 가지 · 까치는 빼고 연만
+      seolFlyer = {k: 1, p: .4}; const ctx2 = cv.getContext("2d"); ctx2.clearRect(0, 0, cv.width, cv.height); seolDraw(ctx2, cv.width, cv.height, themeFxSpots(), false); r.still = seolFlyer === null;
+      const empty = {x: 10, y: 120, w: 150, h: 40, r: 160};
+      ctx2.clearRect(0, 0, cv.width, cv.height); seolDraw(ctx2, cv.width, cv.height, {top: 0, mouse: {x: 40, y: 10, w: 28, h: 40, r: 68}, greet: null, empty: empty}, false);
+      const cnt = (x, y, w, h) => { const d = ctx2.getImageData(x, y, w, h).data; let n = 0; for(let i = 3; i < d.length; i += 4) if(d[i]) n++; return n; };
+      r.narrow = [cnt(0, 0, 40, 30), cnt(empty.x + empty.w - 16, empty.y - 18, 12, 24) > 20];
+      seolFlyer = null; seolNext = 1;
+      ctx2.clearRect(0, 0, cv.width, cv.height); seolDraw(ctx2, cv.width, cv.height, {top: 0, mouse: {x: 60, y: 10, w: 28, h: 40, r: 88}, greet: null, empty: null}, true);
+      r.oneBird = seolFlyer && seolFlyer.k === 0; seolFlyer = null;
       // 배경음: 설날 아침 테마면 국악풍 두 곡을 두 번씩(대금 · 가야금) 돌고 처음으로
       r.bars = SEOL_SONGS.map(s => s.bars.every(b => b.reduce((a, n) => a + n[1], 0) === s.slots.length) && s.roots.length === s.bars.length);
       data.sound = "all"; r.want = seolWanted();
@@ -4270,6 +4279,9 @@ const LEGACY = {
       data.mastered = [liveDrinks()[0].id]; data.needReview = [];
       const msgs = []; for(let d = 1; d <= 38; d++) msgs.push(situationCheer(new Date(2027, 0, d, 15), 0, {kind: "same"}).msg);
       r.deok = [msgs.some(m => DEOKDAM.indexOf(m) >= 0), msgs.every(m => CHEERS.indexOf(m) < 0), liveDrinks().length > 1];
+      // 띠 덕담은 그해에만(2028년 1월 첫 주에는 양띠라고 하지 않는다)
+      const y28 = []; for(let d = 1; d <= 7; d++) y28.push(situationCheer(new Date(2028, 0, d, 15), 0, {kind: "same"}).msg);
+      r.zodiac = [msgs.some(m => m === DEOKDAM_YEAR["2027"]), y28.every(m => !/양띠/.test(m))];
       delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
       data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); applyTheme(); go("home");
       return r;
@@ -4289,6 +4301,9 @@ const LEGACY = {
     ok("감나무 가지 · 까치를 그린다", r.drawn);
     ok("까치가 날아오른다", r.fly);
     ok("날아간 까치는 돌아와 앉고 다음 비행을 기다린다", r.back);
+    ok("멈춘 그림에서는 날던 까치도 가지에 앉는다", r.still);
+    eq("아주 좁으면 가지 · 까치는 빼고 연은 그린다", r.narrow, [0, true]);
+    ok("두 마리가 겹칠 만큼 좁으면 한 마리만 난다", r.oneBird);
     eq("두 곡 모두 마디 길이가 장단과 맞다", r.bars, [true, true]);
     ok("설날 아침 테마에서 국악풍 곡", r.want);
     eq("첫 곡 첫 마디는 대금이 가락", r.first, [0, 1, 0, "d"]);
@@ -4305,6 +4320,7 @@ const LEGACY = {
     ok("닫으면 쥐돌이가 새해 인사", /새해 복 많이 받으츄/.test(r.say), r.say);
     eq("덕담 기간", r.newYear, [false, true, true, false, true, false]);
     eq("새해엔 평범한 응원 대신 덕담", r.deok, [true, true, true]);
+    eq("띠 덕담은 그해에만", r.zodiac, [true, true]);
   }
 
   // ── 6-10s. 1.5 업데이트 고마워 치즈 ──────────────────────────

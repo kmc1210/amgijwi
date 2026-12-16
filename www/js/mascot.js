@@ -541,10 +541,15 @@ const DEOKDAM = [
   "새해 복 많이 받으츄! 올해는 레시피 다 외우츄",
   "올해도 같이 외우자츄. 새해엔 척척 바리스타츄",
   "새해엔 손님도 웃고 바리스타도 웃는 한 해 되츄",
-  "양띠 해츄! 양처럼 순하게, 꾸준하게 외워보자츄",
   "떡국 먹고 한 살 더! 레시피도 한 잔 더 외우자츄",
   "올 한 해 마감도 개봉관리도 술술 풀리츄"
 ];
+/* 그해에만 맞는 덕담(띠). 설 날짜를 아는 해만 적는다 */
+const DEOKDAM_YEAR = {"2027": "양띠 해츄! 양처럼 순하게, 꾸준하게 외워보자츄"};
+function deokdamOf(now, seed){
+  const list = DEOKDAM.concat(DEOKDAM_YEAR[String(now.getFullYear())] || []);
+  return list[seed % list.length];
+}
 function newYearDays(now){
   const nd = ymd(now), d = SEBAE_DAYS[nd.slice(0, 4)];
   return nd <= (d ? d[1] : nd.slice(0, 4) + "-01-07");      // 연초부터(그해 1월 1일 이후는 늘 참) 설 연휴 끝까지
@@ -609,7 +614,7 @@ function situationCheer(now, streak, v){
 
   const seed = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
   /* 늘 하나는 평범한 응원. 새해(1/1 ~ 설 연휴 끝)에는 덕담으로 */
-  pool.push({ico:icon("coffee"), msg:newYearDays(now) ? DEOKDAM[seed % DEOKDAM.length] : CHEERS[seed % CHEERS.length]});
+  pool.push({ico:icon("coffee"), msg:newYearDays(now) ? deokdamOf(now, seed) : CHEERS[seed % CHEERS.length]});
   return pool[seed % pool.length];
 }
 function cheerOf(now, streak, v){
