@@ -201,7 +201,7 @@ const CHORDS = [
   { root:-24, voice:[-12, -9, -5, 2] }
 ];
 const MELODY = [3, 5, 7, 10, 12, 14, 15, 17];
-const bgm = { on:false, timer:null, bar:0, carol:null };
+const bgm = { on:false, timer:null, bar:0, carol:null, seol:null };
 
 /* 전자 피아노: 사인파로 다른 사인파의 음높이를 흔들고, 흔들림을 빠르게 줄인다 */
 function rhodes(freq, t, dur, vel, panv){
@@ -262,8 +262,10 @@ function kick(t){
 
 function bgmBar(){
   if(!bgm.on) return;
-  if(carolWanted()){ carolBar(); return; }
+  if(carolWanted()){ bgm.seol = null; carolBar(); return; }
   bgm.carol = null;
+  if(seolWanted()){ seolBar(); return; }
+  bgm.seol = null;
   const t0 = actx.currentTime + 0.06;
   const c = CHORDS[bgm.bar % CHORDS.length];
   bgm.bar++;
@@ -374,6 +376,164 @@ function carolBar(){
   st.t = t0 + bar.len * B;
   if(++st.bar >= bars.length){ st.bar = 0; st.song = (st.song + 1) % CAROLS.length; }
   bgm.timer = setTimeout(bgmBar, Math.max(0, (st.t - actx.currentTime - 0.35) * 1000));      // 다음 마디는 0.35초 앞서 미리 걸어 둔다(화면을 그리느라 늦어도 박자가 밀리지 않게)
+}
+
+/* ---------- 설날 아침 테마의 국악풍 곡 (1.5.8) ----------
+   설날 아침 테마 + "효과음+배경음"이면 카페 재즈 대신 새로 지은 두 곡을 번갈아 되풀이한다(저작권 걱정 없음).
+   「새해 아침」 굿거리 장단 · 평조(솔 라 도 레 미) · 한 박(점4분) 72
+   「까치 마중」 세마치 장단 · 계면조(라 도 레 미 솔, 미를 떤다) · 한 박 90
+   악기: 대금(사인 + 떨림 + 숨소리) · 가야금(튕김 — 거르개가 빨리 닫힌다, 긴 음은 농현) · 장구(궁편 = 낮은 북, 채편 = 딱) · 징(곡 첫 마디).
+   한 곡을 두 번: 처음엔 대금이, 다음엔 가야금이 가락을 맡는다. 그다음 곡으로.
+   장단 글자: D 덩(궁편 + 채편) · K 쿵(궁편) · d 덕(채편) · k 기덕(앞꾸밈 + 채편) · r 더러러러(채편 굴림).
+   마디 박자는 8분음표 칸으로 센다(굿거리 12칸, 세마치 9칸). 캐롤처럼 학습 화면에서는 가락을 쉬고, 듣던 자리부터 잇는다 */
+const SEOL_SONGS = [
+  {bpm:72, slots:"D.kKr.K.kKr.", low:[[0,12],[6,19]],
+    roots:[43,50,48,50,52,48,50,43],
+    bars:[[[74,3],[76,2],[74,1],[72,3],[74,3]], [[69,5],[72,1],[67,6]], [[72,3],[74,2],[76,1],[79,3],[76,3]], [[74,5],[76,1],[74,3],[0,3]],
+          [[79,3],[81,2],[79,1],[76,3],[74,3]], [[76,2],[79,1],[76,2],[74,1],[72,3],[69,3]], [[72,3],[74,2],[72,1],[69,3],[72,2],[69,1]], [[67,9],[0,3]]]},
+  {bpm:90, slots:"D..D.dKd.", low:[[0,12],[3,19],[6,12]], shake:76,
+    roots:[45,45,50,52,45,50,52,45, 45,52,52,48,50,45,52,45],
+    bars:[[[76,3],[79,2],[76,1],[74,3]], [[72,2],[74,1],[76,3],[69,3]], [[72,3],[74,2],[72,1],[69,3]], [[76,6],[0,3]],
+          [[81,3],[79,2],[76,1],[79,3]], [[76,2],[74,1],[72,3],[74,3]], [[76,3],[74,2],[72,1],[69,2],[67,1]], [[69,6],[0,3]],
+          [[69,3],[72,3],[74,3]], [[76,3],[79,3],[81,3]], [[79,2],[76,1],[74,3],[76,3]], [[72,6],[0,3]],
+          [[74,3],[76,2],[74,1],[72,3]], [[69,3],[72,2],[69,1],[67,3]], [[64,3],[67,2],[69,1],[72,2],[67,1]], [[69,6],[0,3]]]}
+];
+function seolWanted(){ return isDot() && shownTheme() === "seol"; }
+/* 좌우 자리를 둔 sbus */
+function pbus(panv){
+  const g = sbus();
+  if(!panv || !actx.createStereoPanner) return g;
+  const pre = actx.createGain(), p = actx.createStereoPanner();
+  p.pan.value = panv; pre.connect(p); p.connect(g);
+  return pre;
+}
+/* 잡음 한 조각(1초)을 한 번만 만들어 두고 아무 자리부터 잘라 쓴다 */
+let seolNoise = null;
+function seolNoiseSrc(){
+  if(!seolNoise){
+    seolNoise = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const d = seolNoise.getChannelData(0);
+    for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = actx.createBufferSource(); src.buffer = seolNoise; return src;
+}
+function gayageum(m, t, dur, vel, panv){
+  const f = mhz(m), end = t + Math.min(2.4, Math.max(0.5, dur * 1.5)), g = pbus(panv);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.11 * vel, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(Math.min(9000, f * 9), t);
+  lp.frequency.exponentialRampToValueAtTime(Math.max(300, f * 1.6), t + 0.35);
+  lp.connect(g);
+  const lfo = actx.createOscillator(); lfo.frequency.value = 5;
+  const lg = actx.createGain(); lg.gain.setValueAtTime(0, t);
+  if(dur > 0.7){ lg.gain.setValueAtTime(0, t + 0.3); lg.gain.linearRampToValueAtTime(f * 0.009, t + Math.min(dur, 1.4)); }      // 농현
+  lfo.connect(lg);
+  [["sawtooth", 1, 0.5], ["triangle", 1, 1], ["sine", 2, 0.25]].forEach(h=>{
+    const o = actx.createOscillator(); o.type = h[0];
+    o.frequency.setValueAtTime(f * h[1] * 1.006, t);
+    o.frequency.exponentialRampToValueAtTime(f * h[1], t + 0.035);
+    lg.connect(o.frequency);
+    const hg = actx.createGain(); hg.gain.value = h[2];
+    o.connect(hg); hg.connect(lp); o.start(t); o.stop(end + 0.05);
+  });
+  lfo.start(t); lfo.stop(end + 0.05);
+}
+function daegeum(m, t, dur, vel, shake){
+  const f = mhz(m), end = t + dur, g = pbus(0.12);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.075 * vel, t + 0.09);
+  g.gain.setValueAtTime(0.075 * vel, Math.max(t + 0.09, end - 0.16));
+  g.gain.exponentialRampToValueAtTime(0.0001, end + 0.05);
+  const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.connect(g);
+  const lfo = actx.createOscillator(); lfo.frequency.value = 5.3;
+  const lg = actx.createGain(); lg.gain.setValueAtTime(0, t);
+  if(dur > 0.45){ lg.gain.setValueAtTime(0, t + 0.22); lg.gain.linearRampToValueAtTime(f * 0.011 * shake, end); }      // 뒤로 갈수록 떤다
+  lfo.connect(lg);
+  [["sine", 1], ["triangle", 0.22]].forEach(h=>{
+    const o = actx.createOscillator(); o.type = h[0];
+    o.frequency.setValueAtTime(f * 0.985, t);           // 살짝 아래서 밀어 올린다
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.07);
+    lg.connect(o.frequency);
+    const hg = actx.createGain(); hg.gain.value = h[1];
+    o.connect(hg); hg.connect(lp); o.start(t); o.stop(end + 0.1);
+  });
+  lfo.start(t); lfo.stop(end + 0.1);
+  const n = seolNoiseSrc(), bp = actx.createBiquadFilter(), ng = pbus(0.12);      // 숨소리
+  bp.type = "bandpass"; bp.frequency.value = f * 2.5; bp.Q.value = 1.4;
+  ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.022 * vel, t + 0.03);
+  ng.gain.exponentialRampToValueAtTime(0.004 * vel, t + 0.18); ng.gain.exponentialRampToValueAtTime(0.0001, end + 0.05);
+  n.connect(bp); bp.connect(ng); n.start(t, Math.random() * 0.5); n.stop(end + 0.1);
+}
+function gung(t, v){
+  const o = actx.createOscillator(), g = pbus(-0.2); o.type = "sine";
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(68, t + 0.13);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2 * v, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+  o.connect(g); o.start(t); o.stop(t + 0.45);
+}
+function chae(t, v){
+  const n = seolNoiseSrc(), bp = actx.createBiquadFilter(), g = pbus(0.25);
+  bp.type = "bandpass"; bp.frequency.value = 2900; bp.Q.value = 1.3;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09 * v, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  n.connect(bp); bp.connect(g); n.start(t, Math.random() * 0.5); n.stop(t + 0.08);
+  const o = actx.createOscillator(), og = pbus(0.25); o.type = "triangle";
+  o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(430, t + 0.05);
+  og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.05 * v, t + 0.003);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  o.connect(og); o.start(t); o.stop(t + 0.1);
+}
+/* 징: 조금 어긋난 낮은 사인 둘이 맥놀이하며 운다 */
+function jing(t){
+  [[98, 0.07], [99.4, 0.06], [196.8, 0.02], [293, 0.008]].forEach(h=>{
+    const o = actx.createOscillator(), g = sbus(); o.type = "sine";
+    o.frequency.setValueAtTime(h[0] * 1.02, t); o.frequency.exponentialRampToValueAtTime(h[0], t + 0.4);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h[1], t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
+    o.connect(g); o.start(t); o.stop(t + 3.7);
+  });
+}
+/* 한 마디를 건다. 돌려주는 값은 마디 길이(초) */
+function seolPlayBar(song, bi, pass, t0, melody){
+  const S = 60 / song.bpm / 3, root = song.roots[bi];
+  for(let i = 0; i < song.slots.length; i++){
+    const ch = song.slots[i], t = t0 + i * S;
+    if(ch === "D"){ gung(t, 1); chae(t, 1); }
+    else if(ch === "K") gung(t, 0.85);
+    else if(ch === "d") chae(t, 0.9);
+    else if(ch === "k"){ chae(Math.max(t0, t - S * 0.3), 0.35); chae(t, 0.9); }
+    else if(ch === "r") [0.55, 0.3, 0.38, 0.5].forEach((v, j)=>chae(t + j * S / 2, v));
+  }
+  if(bi === 0) jing(t0);
+  song.low.forEach(l=>gayageum(root + l[1], t0 + l[0] * S, S * 4.2, 0.55, -0.3));
+  if(melody){
+    let at = 0;
+    song.bars[bi].forEach(n=>{
+      const t = t0 + at * S, d = n[1] * S;
+      if(n[0]){
+        if(pass % 2 === 0) daegeum(n[0], t, d, 1, song.shake === n[0] ? 1.9 : 1);
+        else {
+          gayageum(n[0], t, d, 0.95, 0.2);
+          if(n[1] >= 3) gayageum(n[0] - 12, t + d * 0.5, d * 0.6, 0.35, 0.2);      // 긴 음 뒤 한 옥타브 아래 받아치기
+        }
+      }
+      at += n[1];
+    });
+  }
+  return song.slots.length * S;
+}
+function seolBar(){
+  if(!bgm.seol) bgm.seol = {song: 0, bar: 0, pass: 0, t: actx.currentTime + 0.06};
+  const st = bgm.seol, song = SEOL_SONGS[st.song];
+  const t0 = Math.max(st.t, actx.currentTime + 0.03);
+  st.t = t0 + seolPlayBar(song, st.bar, st.pass, t0, !$("#s-study").classList.contains("active"));
+  if(++st.bar >= song.bars.length){
+    st.bar = 0;
+    if(++st.pass >= 2){ st.pass = 0; st.song = (st.song + 1) % SEOL_SONGS.length; }
+  }
+  bgm.timer = setTimeout(bgmBar, Math.max(0, (st.t - actx.currentTime - 0.35) * 1000));      // 캐롤과 같이 0.35초 앞서 다음 마디를 건다
 }
 
 function bgmStart(){

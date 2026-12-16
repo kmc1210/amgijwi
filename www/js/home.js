@@ -8,6 +8,7 @@ function renderHome(){
   xmasHome();                   // 12월 24 · 25일이면 크리스마스 선물 (closet.js)
   verHome();                    // 새 기능 업데이트를 받고 처음 열면 치즈 5개 (closet.js)
   dl100Home();                  // 다운로드 100번 기념 치즈 100개, 12/31 까지 한 번 (closet.js)
+  sebaeHome();                  // 설 연휴면 세뱃돈 치즈 50개, 그해 한 번 (closet.js)
   iconAskSoon(2000);            // 12월이면 크리스마스 아이콘으로 바꿀지 한 번 묻는다 — 위 말풍선 · 썰매 장면이 먼저 (appicon.js)
   awayHome();                   // 기다리다 풀렸으면 반긴다 (waiting.js)
   closetHome();                 // 쥐돌이 아래 치즈 칩 (closet.js)

@@ -82,6 +82,19 @@ html.dot body[data-theme="xmnight"]{
   --d-dot:#6E8A80; --d-late:#F06A5A;
 }
 
+/* 설날 아침(치즈로 사는 테마, 1/1~2/21) — 한지색 바탕 · 먹색 외곽선 · 청색 진도 카드 · 단청 빨강 */
+html.dot body[data-theme="seol"]{
+  --d-bg:#F4ECDD; --d-surface:#FFFDF7;
+  --d-line:#2F3448; --d-drop:#D9C9AE;
+  --d-t1:#1F2333; --d-t2:#5A5466;
+  --d-acc:#C8403A; --d-acc-dark:#7E1E1E; --d-acc-hi:#E8735A; --d-on-acc:#FFFDF7;
+  --d-hero:#2F4A7A; --d-hero-hi:#46679F; --d-hero-lo:#1F3358; --d-hero-t:#FFFDF7; --d-hero-t2:#C9D6EC;
+  --d-ring-track:#46679F; --d-ring-fill:#F2C766; --d-ring-hi:#FFE6A0; --d-ring-lo:#C8403A;
+  --d-warn-bg:#F6E3C8; --d-warn-t:#7E1E1E;
+  --d-tab:#FFFDF7;
+  --d-dot:#8A8296; --d-late:#C8403A;
+}
+
 /* 자주 쓰는 도트 외곽선. body 에서 계산되므로 테마마다 --d-line 색을 따라간다 */
 html.dot body{
   --d-box:0 -3px 0 0 var(--d-line), 0 3px 0 0 var(--d-line), -3px 0 0 0 var(--d-line), 3px 0 0 0 var(--d-line);
@@ -784,6 +797,7 @@ html.dot #s-closet .citem.wear{background:var(--d-warn-bg);}
 html.dot #s-closet .citem .fx{padding:0 5px;background:var(--d-acc);color:#FCF7F1;font-size:11px;font-weight:700;}
 html.dot #s-closet .cbuy .who .perk{flex:1 1 100%;font-style:normal;font-size:13px;font-weight:700;color:var(--d-acc);}
 html.dot #s-closet .citem .lim.xm{background:#8E2128;}
+html.dot #s-closet .citem .lim.sl{background:#2F4A7A;}
 html.dot #s-closet .citem .lim{max-width:100%;padding:1px 5px;background:#3B2A4A;color:#FCF7F1;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 html.dot #s-closet .citem:active{transform:translate(3px,3px);box-shadow:var(--d-box);}
 /* 카드가 좁아지면 미리보기도 같이 줄어든다(고정 폭이면 카드 밖으로 삐져나온다) */
