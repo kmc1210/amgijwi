@@ -69,7 +69,7 @@ final class WebAppViewController: UIViewController {
         /// 진동 통로. 웹이 느낌 이름만 넘긴다 (HapticBridge.swift).
         config.userContentController.add(haptics, name: HapticBridge.name)
 
-        /// 보상형 광고 통로. 옷장 · 학습 결과 화면에서 광고 버튼을 누를 때만 쓴다 (AdBridge.swift).
+        /// 광고 통로. 옷장 · 학습 결과 화면의 광고 버튼(보상형)과 결과 화면 맨 아래 배너 (AdBridge.swift).
         config.userContentController.add(ads, name: AdBridge.name)
 
         /// 별점 요청 통로. 전부 외운 바퀴 뒤에 가끔 애플의 평가 창을 청한다 (ReviewBridge.swift).
@@ -157,6 +157,7 @@ final class WebAppViewController: UIViewController {
         /// 광고가 켜진 빌드인지도 알린다. 꺼져 있으면 웹은 광고 버튼을 그리지 않는다(ads.js).
         return " window.__amgijwiHaptics = \(haptics ? "true" : "false"); window.__amgijwiInfo = \(json);"
              + " window.__amgijwiAds = \(AdBridge.enabled ? "true" : "false");"
+             + " window.__amgijwiBanner = \(AdBridge.bannerEnabled ? "true" : "false");"
              + IconBridge.startScript()
              + (haptics ? "" : " document.documentElement.classList.add('nohaptic');")
     }
@@ -240,6 +241,7 @@ extension WebAppViewController: WKNavigationDelegate {
     /// 오래 뒤에 두면 iOS 가 웹 화면을 내릴 때가 있다(빈 화면이 된다). 다시 불러오고, 그사이 위젯을 눌렀으면 뜬 뒤에 알린다.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         pageReady = false
+        ads.bannerOff()      // 웹이 처음부터 다시 뜨니, 얹어 둔 배너가 홈 위에 남지 않게
         webView.reload()
     }
 

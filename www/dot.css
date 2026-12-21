@@ -760,6 +760,20 @@ html.dot #s-result .resad .ci{display:inline-block;width:16px;height:16px;image-
 html.dot #s-result .resad .ci svg{width:100%;height:100%;display:block;}
 html.dot #s-result #resAdMsg{max-width:300px;margin:-6px auto 14px;font-size:13px;color:var(--d-t2);text-align:center;}
 html.dot #s-result #resAdMsg:empty{display:none;}
+/* 작은 화면(SE)에서는 광고 버튼까지 나오면 "홈으로"가 화면 밖으로 잘렸다. 넘치면 스크롤되게, 남으면 가운데에 */
+html.dot #s-result .result{position:relative;min-height:0;overflow-y:auto;justify-content:flex-start;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));}
+html.dot #s-result .result > *{flex-shrink:0;}
+html.dot #s-result .result > :first-child{margin-top:auto;}
+html.dot #s-result .result > :last-child{margin-bottom:auto;}
+/* 맨 아래 배너 (ads.js). 버튼과 80px 넘게 떨어뜨리고, 그 자리는 줄 사이를 조금씩 좁혀 만든다 */
+html.dot #s-result.hasad .adslot{display:block;flex:none;text-align:center;padding-bottom:max(env(safe-area-inset-bottom,0px), 8px);}
+html.dot #s-result .adslot span{display:block;height:16px;line-height:14px;font-size:11px;letter-spacing:.1em;color:var(--d-t2);visibility:hidden;}
+html.dot #s-result .adslot.on span{visibility:visible;}
+html.dot #s-result .adslot div{width:320px;height:50px;margin:0 auto;}
+html.dot #s-result.hasad .result{padding-top:4px;padding-bottom:80px;gap:6px;}
+html.dot #s-result.hasad .score{margin:10px 0 14px;}
+html.dot #s-result.hasad .cgain{margin-bottom:8px;}
+html.dot #s-result.hasad #homeBtn{margin-top:2px !important;}
 html.dot #closetCard{padding:0;}
 html.dot .closetrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--d-t1);padding:14px 16px;text-align:left;}
 html.dot .closetrow .cm{width:42px;height:60px;flex:0 0 auto;image-rendering:pixelated;}
