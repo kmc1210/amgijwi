@@ -4268,6 +4268,11 @@ const LEGACY = {
       dl100Due = window.__dl100Due; data.closet.dl100 = ""; data.closet.cheese = 5; markHint("closet"); bubbleSaidAt = 0;
       go("home"); dl100Home("2026-12-20");
       const wait = ms => new Promise(res => setTimeout(res, ms));
+      // 시트가 닫히고 다른 화면으로 넘어가기 전 잠깐은 홈으로 치지 않는다(학습 카드 위에 뜨지 않게)
+      $("#sheet").classList.add("on"); clearTimeout(dl100T); dl100FxGo(); clearTimeout(dl100T);
+      closeSheet(); dl100FxGo(); await wait(180); go("study"); await wait(500);
+      r.gap = [!!$("#giftFx"), !!dl100Fx];
+      go("home"); dl100Home("2026-12-20");
       await wait(2100); const fx = $("#giftFx");
       r.fx = [!!fx, data.closet.cheese, fx ? fx.querySelector(".gfx-chip span:last-child").textContent : ""];
       fx.click(); for(let i = 0; i < 60 && (fx.querySelectorAll(".gfx-cheese").length || !fx.querySelector(".gfx-chip.pop")); i++) await wait(100);
@@ -4287,6 +4292,7 @@ const LEGACY = {
     eq("선물 치즈 100개만 있으면 iCloud 되살리기를 묻는 새 기기로 본다(더 있으면 쓰던 기기)", r.fresh, [true, false]);
     eq("받기 전 백업을 되살리면 선물 치즈를 얹고 다시 주지는 않는다", r.restore, ["1", 107, false]);
     eq("기록 거르기", r.clean, ["", "1"]);
+    eq("시트를 닫고 학습으로 넘어가는 틈에는 선물이 뜨지 않고 다음 홈까지 남는다", r.gap, [false, true]);
     eq("홈이 보이면 선물 상자가 뜨고, 치즈는 이미 들어가 있지만 칸은 받기 전 숫자", r.fx, [true, 105, "5"]);
     eq("누르면 열리고 칸 숫자가 받은 만큼 오른다", r.open, [true, "105"]);
     eq("다 받고 누르면 닫히고 홈 숫자도 맞다", r.closed, [true, false, "105"]);
