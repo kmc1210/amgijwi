@@ -41,6 +41,7 @@ function go(name){
   /* 다른 탭에서 설정으로 오면 묶음 첫 화면부터. 설정에서 연 옷장 · 가져오기에서 돌아올 때는 보던 묶음 그대로 (settings.js) */
   if(name === "set" && !["s-set", "s-closet", "s-import"].some(id=>$("#" + id).classList.contains("active"))) state.setGroup = "";
   if(!$("#s-"+name).classList.contains("active")) adLeave();     // 광고를 불러오는 중에 다른 화면으로 가면 부탁을 거둔다 (ads.js)
+  if(name !== "result") bannerOff();      // 배너는 결과 화면에만 (ads.js)
   setTimeout(recipeGo, 0);      // 하던 일이 끝나 기다리던 레시피 파일이 있으면 이제 연다 (recipeshare.js)
   setTimeout(cloudAsk, 0);      // iCloud 백업을 되살릴지 묻기를 기다리고 있으면 이제 묻는다 (icloud.js)
   setTimeout(updateGo, 0);      // 홈으로 돌아왔고 새 버전 소식이 기다리고 있으면 이제 묻는다 (update.js)

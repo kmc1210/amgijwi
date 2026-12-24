@@ -22,9 +22,9 @@
      두 벌이면 교집합이 적용되니 고칠 때는 반드시 둘 다 고친다. 어긋나면 test/headers.js 가 실패한다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>암기쥐 · 카페 음료 레시피 외우기</title>
-<link rel="stylesheet" href="style.css?v=125">
+<link rel="stylesheet" href="style.css?v=126">
 <!-- iOS 앱에서만 쓰는 도트 화면. 모든 규칙이 html.dot 아래에 있어 웹에는 아무 영향이 없다 -->
-<link rel="stylesheet" href="dot.css?v=125">
+<link rel="stylesheet" href="dot.css?v=126">
 </head>
 <body>
 <div class="phone">
@@ -129,6 +129,8 @@
         <button class="cta ghost" style="max-width:300px;display:none" id="closetBtn">쥐돌이 옷장 ›</button>
         <button style="margin-top:12px;font-size:14.5px;font-weight:600;color:var(--muted);padding:10px" id="homeBtn">홈으로</button>
       </div>
+      <!-- 배너 자리(광고가 켜진 앱만). 자리가 넉넉할 때만 열리고, 광고는 앱이 이 위에 얹는다 (ads.js) -->
+      <div class="adslot" id="resBanner"><span>광고</span><div id="resBannerBox"></div></div>
     </section>
 
     <!-- BAR (바 연습 · 베타) — js/bar.js 가 채운다. id 는 bar-, 클래스는 bx- 로 시작한다 -->
@@ -559,7 +561,7 @@
 
         <div class="setcard" data-group="help">
           <h4>이 앱의 보안</h4>
-          <p style="margin-bottom:0"><span data-env="web">외부로 나가는 통신이 전혀 없습니다. 서버도, 계정도, 분석 도구도 사용하지 않아요. 입력한 레시피는 이 기기의 브라우저 저장소에만 남고, <span data-os="ios">홈 화면 앱을 삭제하거나 </span>브라우저 데이터를 지우면 함께 사라집니다. 그래서 백업 파일을 한 번 만들어 두시는 걸 권해요.</span><span data-env="app">개발자 서버도, 계정도, 분석 도구도 없어요. 입력한 레시피는 이 기기 안에 남고, iCloud 자동 백업을 켜 두면 내 Apple 계정의 iCloud에도 한 벌 저장돼요(개발자는 볼 수 없어요). 인터넷은 광고 버튼을 누를 때, 6시간에 한 번 정도 새 버전을 확인할 때, iCloud 자동 백업을 켜 두었을 때 백업할 때만 써요.</span></p>
+          <p style="margin-bottom:0"><span data-env="web">외부로 나가는 통신이 전혀 없습니다. 서버도, 계정도, 분석 도구도 사용하지 않아요. 입력한 레시피는 이 기기의 브라우저 저장소에만 남고, <span data-os="ios">홈 화면 앱을 삭제하거나 </span>브라우저 데이터를 지우면 함께 사라집니다. 그래서 백업 파일을 한 번 만들어 두시는 걸 권해요.</span><span data-env="app">개발자 서버도, 계정도, 분석 도구도 없어요. 입력한 레시피는 이 기기 안에 남고, iCloud 자동 백업을 켜 두면 내 Apple 계정의 iCloud에도 한 벌 저장돼요(개발자는 볼 수 없어요). 인터넷은 광고가 나올 때(광고 버튼 · 학습 결과 화면 아래), 6시간에 한 번 정도 새 버전을 확인할 때, iCloud 자동 백업을 켜 두었을 때 백업할 때만 써요.</span></p>
           <!-- 앱스토어 심사 기준상 개인정보 처리방침은 앱 안에서도 찾을 수 있어야 한다.
                전체 주소로 걸어야 앱에서는 사파리로 열린다(WebAppViewController 가 https 를 밖으로 넘김).
                상대 주소면 앱 웹뷰 안에서 열려 돌아올 길이 없다. target=_blank 는 웹뷰가 무시한다 -->
@@ -621,34 +623,34 @@
 
 <!-- 한 파일이던 app.js 를 구역별로 나눴다. 전역을 그대로 쓰는 고전 script 라 순서가 중요하다.
      core 가 데이터와 헬퍼를 만들고, boot 가 마지막에 첫 화면을 그린다. -->
-<script src="js/core.js?v=125"></script>
-<script src="js/sound.js?v=125"></script>
-<script src="js/mascot.js?v=125"></script>
-<script src="js/shell.js?v=125"></script>
-<script src="js/dotselect.js?v=125"></script>
-<script src="js/home.js?v=125"></script>
-<script src="js/cal.js?v=125"></script>
-<script src="js/todo.js?v=125"></script>
-<script src="js/study.js?v=125"></script>
-<script src="js/list.js?v=125"></script>
-<script src="js/editor.js?v=125"></script>
-<script src="js/settings.js?v=125"></script>
-<script src="js/guide.js?v=125"></script>
-<script src="js/closet.js?v=125"></script>
-<script src="js/birthday.js?v=125"></script>
-<script src="js/ads.js?v=125"></script>
-<script src="js/waiting.js?v=125"></script>
-<script src="js/widget.js?v=125"></script>
-<script src="js/nick.js?v=125"></script>
-<script src="js/recipeshare.js?v=125"></script>
-<script src="js/bar.js?v=125"></script>
-<script src="js/themefx.js?v=125"></script>
-<script src="js/xmasfx.js?v=125"></script>
-<script src="js/giftfx.js?v=125"></script>
-<script src="js/appicon.js?v=125"></script>
-<script src="js/update.js?v=125"></script>
-<script src="js/news.js?v=125"></script>
-<script src="js/icloud.js?v=125"></script>
-<script src="js/boot.js?v=125"></script>
+<script src="js/core.js?v=126"></script>
+<script src="js/sound.js?v=126"></script>
+<script src="js/mascot.js?v=126"></script>
+<script src="js/shell.js?v=126"></script>
+<script src="js/dotselect.js?v=126"></script>
+<script src="js/home.js?v=126"></script>
+<script src="js/cal.js?v=126"></script>
+<script src="js/todo.js?v=126"></script>
+<script src="js/study.js?v=126"></script>
+<script src="js/list.js?v=126"></script>
+<script src="js/editor.js?v=126"></script>
+<script src="js/settings.js?v=126"></script>
+<script src="js/guide.js?v=126"></script>
+<script src="js/closet.js?v=126"></script>
+<script src="js/birthday.js?v=126"></script>
+<script src="js/ads.js?v=126"></script>
+<script src="js/waiting.js?v=126"></script>
+<script src="js/widget.js?v=126"></script>
+<script src="js/nick.js?v=126"></script>
+<script src="js/recipeshare.js?v=126"></script>
+<script src="js/bar.js?v=126"></script>
+<script src="js/themefx.js?v=126"></script>
+<script src="js/xmasfx.js?v=126"></script>
+<script src="js/giftfx.js?v=126"></script>
+<script src="js/appicon.js?v=126"></script>
+<script src="js/update.js?v=126"></script>
+<script src="js/news.js?v=126"></script>
+<script src="js/icloud.js?v=126"></script>
+<script src="js/boot.js?v=126"></script>
 </body>
 </html>

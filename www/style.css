@@ -364,6 +364,7 @@
 
   .result{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:8px;}
   .result .big{font-size:56px;}
+  .adslot{display:none;}      /* 결과 화면 배너 자리. 앱에서만 열린다 (dot.css) */
   /* 쥐돌이 옆에 까마귀. 까마귀는 조금 작고 바닥선을 맞춰 나란히 선다 */
   .castrow{display:flex;align-items:flex-end;justify-content:center;gap:10px;}
   /* 머리 꽁지깃 때문에 세로가 길다(28x40). 높이를 그만큼 줘야 폭이 안 쪼그라든다 */

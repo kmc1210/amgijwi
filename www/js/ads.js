@@ -3,7 +3,8 @@
    광고는 앱(AdBridge.swift)이 띄운다. 웹은 "보여 달라"고 부탁하고 결과만 받는다 — 웹뷰는 여전히
    바깥과 통신하지 않는다(CSP connect-src 'none' 그대로).
    광고가 꺼진 빌드(window.__amgijwiAds 가 true 가 아님)나 웹에서는 버튼이 아예 나오지 않는다.
-   누르지 않으면 광고 SDK 는 깨어나지 않는다. 광고는 화면에 저절로 뜨지 않는다 */
+   저절로 뜨는 광고는 학습 결과 화면 맨 아래 배너 한 줄뿐이다(1.5.8 · 이 파일 끝). 다른 화면에는 없고,
+   광고 버튼을 누르거나 배너 자리가 나오기 전에는 광고 SDK 가 깨어나지 않는다 */
 
 const AD_CHEESE = 5, AD_DAY_MAX = 3;
 /* 광고를 불러오는 데 이만큼 기다려도 뜨지 않으면 그만둔다(통신이 느릴 때 버튼이 묶이지 않게).
@@ -48,6 +49,7 @@ function adButton(){
     res.innerHTML = adsOn() && left > 0 ? btn("resAdBtn") + note : "";
     if($("#resAdBtn")) $("#resAdBtn").addEventListener("click", watchAd);
   }
+  bannerSync();                 // 버튼 · 알림 줄이 바뀌면 배너 자리가 남는지 다시 본다
 }
 /* 광고를 부탁한 화면("result" · "closet")과, 광고가 화면에 떴는가.
    결과를 알리는 줄은 부탁한 화면의 것이다 */
@@ -100,7 +102,7 @@ function adGrant(){
 }
 function adResultFromApp(result){
   if(!adBusy) return;               // 부탁한 적이 없거나 이미 끝난 일이다(두 번 받지 않는다)
-  if(result === "showing"){ clearTimeout(adWaitT); adShown = true; return; }
+  if(result === "showing"){ clearTimeout(adWaitT); adShown = true; bannerDrop(); return; }      // 전면 광고 밑에서 배너가 돌지 않게. 끝나면 adButton 이 다시 부른다
   adBusy = false;
   clearTimeout(adWaitT);
   bgmHold = false; armBgm();
@@ -167,3 +169,80 @@ function showThanks(){
   thxT = setTimeout(closeThanks, 6000);       // 다섯 번 뛰고 조금 뒤. 3.6초는 놓치기 쉬웠다
 }
 $("#thx").addEventListener("click", closeThanks);
+
+/* ---------- 결과 화면 배너 (1.5.8) ----------
+   한 바퀴를 마친 결과 화면 맨 아래에만 320×50 배너 한 줄. 웹은 자리(#resBanner)를 비워 두고, 그 위에 앱이 광고를 얹는다.
+   · 잘못 누르지 않게 마지막 버튼("홈으로")과 80px 넘게 떨어질 때만 띄운다. 화면이 작아 그만큼 안 남으면 배너는 없다.
+   · 자리는 광고가 오기 전에 미리 비운다. 광고가 늦게 와도 버튼이 움직이지 않는다(누르려던 손가락 밑에 광고가 오지 않게).
+     광고가 못 와도 자리는 빈 채로 두고 "광고" 글자만 숨긴다.
+   · 배너 자리는 학습 카드의 "외웠어요" 버튼이 있던 높이다. 마지막 카드를 연달아 누르던 손가락에 걸리지 않게 2초 뒤에 부탁한다.
+   · 배너는 웹뷰 위에 얹히니, 창(고맙다 창 · 시트 · 잠금)이 덮으면 앱에 숨겨 달라고 한다 */
+const BANNER_GAP = 80, BANNER_TOP = 4;     // dot.css 의 #s-result.hasad .result 여백과 같은 값
+let bannerWaitMs = 2000;          // 결과 화면이 뜨고 배너를 부탁하기까지(테스트가 줄인다)
+let bannerOn = false, bannerCovered = false, bannerPlaceT = null, bannerWatchT = null;
+function bannerWanted(){
+  return $("#s-result").classList.contains("active") && window.__amgijwiBanner === true && adsOn() && !adFree();
+}
+/* hasad 를 붙인 채로 잰다. 내용 높이 + 위아래 여백이 자리를 뺀 높이 안에 들어가는가 */
+function bannerFits(){
+  const box = $("#s-result .result"), last = $("#homeBtn"), first = box.firstElementChild;
+  const need = last.offsetTop + last.offsetHeight - first.offsetTop + BANNER_TOP + BANNER_GAP;
+  return need <= box.clientHeight && box.clientWidth >= 320;
+}
+function bannerSync(){
+  if(!bannerWanted()){ bannerOff(); return; }
+  const s = $("#s-result");
+  s.classList.add("hasad");
+  if(!bannerFits()){ bannerOff(); return; }
+  clearTimeout(bannerPlaceT);
+  if(adBusy) return;            // 보상형 광고를 부르는 중. 아무도 못 볼 배너를 그 밑에서 부르지 않는다(자리는 그대로)
+  /* 이미 떠 있으면 자리만 다시 잰다. 처음이면 화면이 올라오고 손이 멈춘 뒤에 */
+  bannerPlaceT = setTimeout(bannerPlace, bannerOn ? 300 : bannerWaitMs);
+}
+function bannerIsCovered(){
+  const r = $("#resBannerBox").getBoundingClientRect();
+  const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return !el || !$("#s-result").contains(el);
+}
+function bannerPlace(){
+  const b = adBridge();
+  if(!b || !bannerWanted()) return;
+  const r = $("#resBannerBox").getBoundingClientRect();
+  bannerOn = true; bannerCovered = bannerIsCovered();
+  b.postMessage({op:"banner", x:r.left, y:r.top, w:r.width, h:r.height, covered:bannerCovered});
+  clearInterval(bannerWatchT);
+  bannerWatchT = setInterval(bannerWatch, 200);
+}
+function bannerWatch(){
+  const c = bannerIsCovered(), b = adBridge();
+  if(!b || c === bannerCovered) return;
+  bannerCovered = c;
+  b.postMessage({op:"bannerCover", on:c});
+}
+/* 결과 화면을 떠나거나 자리가 모자라면 바로 없앤다 (shell.js 의 go 도 부른다) */
+function bannerOff(){
+  $("#s-result").classList.remove("hasad");
+  bannerDrop();
+}
+/* 배너만 거두고 자리는 둔다(버튼이 움직이지 않게) */
+function bannerDrop(){
+  clearTimeout(bannerPlaceT); clearInterval(bannerWatchT);
+  $("#resBanner").classList.remove("on");
+  if(!bannerOn) return;
+  bannerOn = false;
+  const b = adBridge(); if(b) b.postMessage({op:"bannerOff"});
+}
+/* 앱이 알려준다. 이 이름은 AdBridge.swift 에도 적혀 있다.
+   failed 로는 아무것도 하지 않는다 — 저절로 새로고침하다 실패해도 앞의 광고는 그대로 떠 있어서, "광고" 글자를 지우면 안 된다 */
+function adBannerFromApp(result){
+  if(bannerOn && result === "shown") $("#resBanner").classList.add("on");
+}
+/* 돌리거나 접고 펴면 자리가 바뀐다. 새 자리를 잴 때까지 숨긴다 */
+window.addEventListener("resize", ()=>{
+  if(bannerOn && !bannerCovered){
+    const b = adBridge(); if(b) b.postMessage({op:"bannerCover", on:true});
+    bannerCovered = true;
+  }
+  clearInterval(bannerWatchT);      // 새 자리로 옮기기 전에 옛 자리에서 다시 보이지 않게. bannerPlace 가 다시 켠다
+  bannerSync();
+});

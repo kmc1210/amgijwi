@@ -408,6 +408,7 @@ function finish(){
   $("#resCheer").textContent = rate === 1 ? "이 기세로 내일도 한 번 더!"
     : (rate >= 0.7 ? "잘하고 있어요. 조금만 더 하면 돼요!" : "오늘 본 것만으로도 남아요. 내일 또 봐요!");
   go("result");
+  $("#s-result .result").scrollTop = 0;     // 작은 화면에서 지난번에 내려 둔 자리가 남지 않게
   closetResult(earnRoundCheese(s), s);   // 5장 이상인 한 바퀴 +1 치즈(앱만, closet.js)
   startEat(s.total > 0 && s.again === 0);
   reviewAfterRound(s);                // 전부 외운 바퀴 뒤에 가끔 별점을 청한다(앱만)

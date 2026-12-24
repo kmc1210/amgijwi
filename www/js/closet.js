@@ -838,13 +838,16 @@ function dl100Home(today){
 /* 선물 상자 장면(giftfx.js): 호외 · 썰매 장면 · 잠금 · 가이드 · 시트가 다 닫히고 홈이 보일 때 한 번. 끝나면 쥐돌이 말풍선 */
 let dl100T = null, dl100Fx = null;
 function dl100Say(){ homeSay("다운로드 100번 고맙츄! 치즈 " + DL100_CHEESE + "개 선물이츄"); homeSayFlush(); }
-function dl100FxSoon(){ clearTimeout(dl100T); dl100T = setTimeout(dl100FxGo, 1900); }
-function dl100FxGo(){
+function dl100FxSoon(){ clearTimeout(dl100T); dl100T = setTimeout(dl100FxGo, 1500); }
+/* 두 번 이어서(0.4초 간격) 홈이 보일 때만 띄운다. 시트가 닫히고 다른 화면으로 넘어가기 전 잠깐(0.2초쯤)을
+   홈으로 보고 학습 카드 위에 선물이 떴다 */
+function dl100FxGo(sure){
   if(!dl100Fx) return;
   if(bdayHidden() || $("#sheet").classList.contains("on") || giftFxBusy()){
     if($("#s-home").classList.contains("active")) dl100T = setTimeout(dl100FxGo, 800);      // 홈에 있으면 덮개가 걷히길 기다리고, 홈을 떠나면 다음에 홈을 그릴 때
     return;
   }
+  if(sure !== true){ dl100T = setTimeout(()=>dl100FxGo(true), 400); return; }
   dl100Fx = null;
   const to = Math.max(data.closet.cheese, DL100_CHEESE);
   if(!playGiftFx({tag: "100", title: "다운로드 100번 기념\n선물이 왔츄!", done: "치즈 " + DL100_CHEESE + "개 선물이츄!\n고맙츄",
@@ -871,13 +874,14 @@ function sebaeHome(today){
   return true;
 }
 function sebaeSay(){ homeSay("새해 복 많이 받으츄! 세뱃돈 치즈 " + SEBAE_CHEESE + "개츄"); homeSayFlush(); }
-function sebaeFxSoon(){ clearTimeout(sebaeT); sebaeT = setTimeout(sebaeFxGo, 1900); }
-function sebaeFxGo(){
+function sebaeFxSoon(){ clearTimeout(sebaeT); sebaeT = setTimeout(sebaeFxGo, 1500); }
+function sebaeFxGo(sure){
   if(!sebaeFx) return;
   if(bdayHidden() || $("#sheet").classList.contains("on") || giftFxBusy() || dl100Fx){
     if($("#s-home").classList.contains("active")) sebaeT = setTimeout(sebaeFxGo, 800);
     return;
   }
+  if(sure !== true){ sebaeT = setTimeout(()=>sebaeFxGo(true), 400); return; }      // 다운로드 100번 선물과 같은 까닭
   sebaeFx = null;
   const to = Math.max(data.closet.cheese, SEBAE_CHEESE);
   if(!playGiftFx({box: "pouch", tag: "", title: "새해 복 많이 받으츄!\n세뱃돈이 왔츄", done: "세뱃돈 치즈 " + SEBAE_CHEESE + "개츄!\n올해도 같이 외우자츄",
@@ -973,10 +977,10 @@ function closetResult(gain, stat, again){
              : short ? `${CHEESE_ROUND_MIN}장 모이면 치즈 +1 (${data.closet.pool}/${CHEESE_ROUND_MIN})` : "";
   line.style.display = on && said ? "" : "none"; btn.style.display = on ? "" : "none";
   if(!again) $("#resAdMsg").textContent = "";
-  adButton();                   // 광고 보고 치즈 받기 (ads.js). 앱이 아니거나 오늘 몫을 다 봤으면 비운다
-  if(!on) return;
+  if(!on){ adButton(); return; }
   /* 치즈 그림은 글 첫머리에 붙여 둔다. 좁으면 "지금 N개"만 통째로 다음 줄로 내려간다(글자 사이가 쪼개지지 않게) */
   line.innerHTML = `<span class="cg"><span class="ci">${cheeseSVG()}</span>${said}</span><small>지금 ${data.closet.cheese}개</small>`;
+  adButton();                   // 광고 보고 치즈 받기 (ads.js). 오늘 몫을 다 봤으면 비운다. 배너 자리도 재니 다 그린 뒤에
 }
 /* 설정: 맨 위 옷장 줄 */
 function closetSettings(){

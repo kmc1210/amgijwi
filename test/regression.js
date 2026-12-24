@@ -3023,6 +3023,101 @@ const LEGACY = {
     eq("기한 뒤 고맙다 창은 원래 말로", r.afterThx, ["고맙츄!", "고맙다 까악!", "봐 주셔서 고맙츄!", "치즈 +5"]);
   }
 
+  // ── 6-10r3. 결과 화면 배너 (1.5.8) ─────────────────────
+  {
+    const size = page.viewportSize();
+    await page.setViewportSize({ width:390, height:844 });
+    const r = await page.evaluate(async () => {
+      const r = {}, wait = ms => new Promise(res => setTimeout(res, ms));
+      const backup = JSON.stringify(data), freeUntil = adFreeUntil, realWk = window.webkit, posts = [];
+      const ops = () => posts.map(p => p.op).join(",");
+      window.__amgijwiNative = true; document.documentElement.classList.add("dot"); applyEnvText();
+      window.webkit = { messageHandlers: Object.assign({}, realWk && realWk.messageHandlers, { amgijwiAd: { postMessage: m => posts.push(m) } }) };
+      window.__amgijwiAds = true; adFreeUntil = "2020-01-01";
+      data.closet = cleanCloset({ cheese:0 }); data.bday = cleanBday({});
+      const round = () => { startSession(liveDrinks().slice(0, 5)); state.stat = { ok:4, again:1, total:5 }; finish(); stopEat(); stopCaw(); clearTimeout(reviewT); };
+      const has = () => $("#s-result").classList.contains("hasad");
+      round(); await wait(400); r.unitOff = [has(), ops()];
+      window.__amgijwiBanner = true;
+      const waitMs = bannerWaitMs; r.waitMs = waitMs;
+      round(); await wait(450); r.early = [has(), ops()];      // 마지막 카드를 연달아 누르던 손가락에 걸리지 않게 아직 없다
+      bannerWaitMs = 300;
+      go("home"); openCloset("home"); await wait(400); r.elsewhere = ops();
+      // 자리는 바로 비우고, 화면이 올라온 뒤에 한 번 부탁한다
+      round(); r.reserved = [has(), posts.length];
+      const y0 = $("#homeBtn").getBoundingClientRect().top;
+      await wait(450);
+      const p = posts[0] || {}, home = $("#homeBtn").getBoundingClientRect();
+      r.ask = [ops(), p.w, p.h, p.covered];
+      r.gap = p.y - home.bottom; r.inside = p.y + p.h <= innerHeight; r.withBtn = !!$("#resAdBtn");
+      const lab = () => getComputedStyle($("#resBanner span")).visibility;
+      r.label = [lab()]; const y1 = home.top;
+      adBannerFromApp("shown"); r.label.push(lab()); r.still = $("#homeBtn").getBoundingClientRect().top === y1;
+      adBannerFromApp("failed"); r.label.push(lab()); r.failKeeps = has();
+      // 창이 덮으면 숨기고 걷히면 다시
+      posts.length = 0; showThanks(); await wait(300); r.cover = JSON.stringify(posts);
+      posts.length = 0; closeThanks(); await wait(800); r.uncover = JSON.stringify(posts);
+      // 보상형 광고가 화면을 덮는 동안에는 배너를 거두고 새로 부르지도 않는다. 버튼 자리는 그대로, 끝나면 다시
+      posts.length = 0; $("#resAdBtn").click(); await wait(400); r.busy = ops();
+      adResultFromApp("showing"); await wait(400); r.under = [ops(), has()];
+      adResultFromApp("closed"); await wait(400); r.after = ops();
+      // 크기가 바뀌면 새 자리로 옮길 때까지 숨긴 채로
+      posts.length = 0; window.dispatchEvent(new Event("resize")); await wait(280); r.resize = JSON.stringify(posts); await wait(200); r.resized = ops();
+      // 떠나면 바로 없앤다. 뒤늦은 답은 무시
+      posts.length = 0; go("home"); r.leave = [ops(), has()]; adBannerFromApp("shown"); r.late = $("#resBanner").classList.contains("on");
+      // 자리를 재기 전에 떠나면 부탁하지 않는다
+      posts.length = 0; round(); go("home"); await wait(400); r.quick = ops();
+      // 선물 기간(광고 쉼)에는 없다
+      adFreeUntil = "2999-01-01"; round(); await wait(400); r.free = [has(), ops()]; adFreeUntil = "2020-01-01";
+      go("home");
+      window.__round = round; window.__posts = posts; window.__undo = () => {
+        go("home"); window.webkit = realWk; delete window.__amgijwiAds; delete window.__amgijwiBanner; delete window.__round; delete window.__posts; delete window.__undo;
+        bannerWaitMs = waitMs; adFreeUntil = freeUntil; delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
+        data = JSON.parse(backup); data.closet = cleanCloset(data.closet); data.bday = cleanBday(data.bday); persist(); go("home");
+      };
+      return r;
+    });
+    // 작은 화면: 배너는 없고, "홈으로"까지 스크롤해 닿을 수 있다
+    await page.setViewportSize({ width:375, height:667 });
+    const small = await page.evaluate(async () => {
+      __posts.length = 0; __round(); await new Promise(res => setTimeout(res, 450));
+      const box = $("#s-result .result"), has = $("#s-result").classList.contains("hasad");
+      box.scrollTop = 9999; go("home"); __round();             // 내려 둔 채 다음 바퀴를 마쳐도 맨 위부터
+      const top = box.firstElementChild.getBoundingClientRect().top >= 0;
+      box.scrollTop = 9999; const home = $("#homeBtn").getBoundingClientRect().bottom <= innerHeight;
+      return [has, __posts.length, top, home];
+    });
+    // 떠 있는 동안 화면이 작아지면(접기 · 돌리기) 없앤다
+    await page.setViewportSize({ width:390, height:844 });
+    await page.evaluate(async () => { __round(); await new Promise(res => setTimeout(res, 450)); __posts.length = 0; });
+    await page.setViewportSize({ width:375, height:667 });
+    const shrink = await page.evaluate(async () => { await new Promise(res => setTimeout(res, 450)); return [__posts.map(p => p.op).join(","), $("#s-result").classList.contains("hasad")]; });
+    await page.evaluate(() => __undo());
+    await page.setViewportSize(size);
+    eq("배너 단위가 꺼진 빌드에는 배너 자리도 부탁도 없다", r.unitOff, [false, ""]);
+    eq("배너는 결과 화면이 뜨고 2초 뒤에 부탁한다(자리는 먼저 비운다)", [r.waitMs, r.early], [2000, [true, ""]]);
+    eq("홈 · 옷장에서는 배너를 부탁하지 않는다", r.elsewhere, "");
+    eq("결과 화면이 뜨는 순간 자리부터 비우고, 부탁은 아직", r.reserved, [true, 0]);
+    eq("화면이 올라온 뒤 320×50 자리를 한 번 부탁한다", r.ask, ["banner", 320, 50, false]);
+    ok("광고 버튼까지 있어도 배너는 홈으로 버튼과 80px 넘게 떨어진다", r.withBtn && r.gap >= 80, String(r.gap));
+    eq("배너는 화면 안에 들어온다", r.inside, true);
+    eq("광고 글자는 배너가 나오면 보이고, 새로고침에 실패해도 앞 광고가 있으니 그대로", r.label, ["hidden", "visible", "visible"]);
+    eq("배너가 늦게 와도 버튼은 움직이지 않고, 못 와도 자리는 그대로", [r.still, r.failKeeps], [true, true]);
+    eq("고맙다 창이 덮으면 배너를 숨긴다", r.cover, '[{"op":"bannerCover","on":true}]');
+    eq("창이 닫히면 다시 보인다", r.uncover, '[{"op":"bannerCover","on":false}]');
+    eq("보상형 광고를 부르는 동안에는 배너를 새로 부르지 않는다", r.busy, "show");
+    eq("보상형 광고가 뜨면 배너를 거두고 자리는 둔다", r.under, ["show,bannerOff", true]);
+    eq("보상형 광고가 끝나면 배너를 다시 부른다", r.after, "show,bannerOff,banner");
+    eq("크기가 바뀌면 자리를 옮길 때까지 숨긴다", r.resize, '[{"op":"bannerCover","on":true}]');
+    eq("옮긴 뒤에 다시 보인다", r.resized, "bannerCover,banner");
+    eq("결과 화면을 떠나면 바로 없앤다", r.leave, ["bannerOff", false]);
+    eq("떠난 뒤의 답은 무시한다", r.late, false);
+    eq("뜨기 전에 떠나면 부탁하지 않는다", r.quick, "");
+    eq("광고를 쉬는 기간에는 배너도 없다", r.free, [false, ""]);
+    eq("작은 화면은 배너가 없고, 처음과 홈으로 버튼까지 다 닿는다", small, [false, 0, true, true]);
+    eq("떠 있다가 화면이 작아지면 숨기고 없앤다", shrink, ["bannerCover,bannerOff", false]);
+  }
+
   // ── 6-10r. 1.1 광고 보고 치즈 받기 ─────────────────────────────
   {
     const r = await page.evaluate(async () => {
@@ -4173,6 +4268,11 @@ const LEGACY = {
       dl100Due = window.__dl100Due; data.closet.dl100 = ""; data.closet.cheese = 5; markHint("closet"); bubbleSaidAt = 0;
       go("home"); dl100Home("2026-12-20");
       const wait = ms => new Promise(res => setTimeout(res, ms));
+      // 시트가 닫히고 다른 화면으로 넘어가기 전 잠깐은 홈으로 치지 않는다(학습 카드 위에 뜨지 않게)
+      $("#sheet").classList.add("on"); clearTimeout(dl100T); dl100FxGo(); clearTimeout(dl100T);
+      closeSheet(); dl100FxGo(); await wait(180); go("study"); await wait(500);
+      r.gap = [!!$("#giftFx"), !!dl100Fx];
+      go("home"); dl100Home("2026-12-20");
       await wait(2100); const fx = $("#giftFx");
       r.fx = [!!fx, data.closet.cheese, fx ? fx.querySelector(".gfx-chip span:last-child").textContent : ""];
       fx.click(); for(let i = 0; i < 60 && (fx.querySelectorAll(".gfx-cheese").length || !fx.querySelector(".gfx-chip.pop")); i++) await wait(100);
@@ -4192,6 +4292,7 @@ const LEGACY = {
     eq("선물 치즈 100개만 있으면 iCloud 되살리기를 묻는 새 기기로 본다(더 있으면 쓰던 기기)", r.fresh, [true, false]);
     eq("받기 전 백업을 되살리면 선물 치즈를 얹고 다시 주지는 않는다", r.restore, ["1", 107, false]);
     eq("기록 거르기", r.clean, ["", "1"]);
+    eq("시트를 닫고 학습으로 넘어가는 틈에는 선물이 뜨지 않고 다음 홈까지 남는다", r.gap, [false, true]);
     eq("홈이 보이면 선물 상자가 뜨고, 치즈는 이미 들어가 있지만 칸은 받기 전 숫자", r.fx, [true, 105, "5"]);
     eq("누르면 열리고 칸 숫자가 받은 만큼 오른다", r.open, [true, "105"]);
     eq("다 받고 누르면 닫히고 홈 숫자도 맞다", r.closed, [true, false, "105"]);
