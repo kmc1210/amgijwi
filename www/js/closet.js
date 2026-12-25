@@ -15,7 +15,9 @@ const CLOSET_PAL = {"1": "#6B2F2A", "2": "#A8423A", "3": "#C9605A", "P": "#F08AA
   /* 번쩍임의 은은한 칸(glowMid): 호박 눈 · 입의 불씨 · 코 · 코 안쪽 · 전구 · 별. 글자가 다 차서 기호를 쓴다. 호박은 정확한 중간이 칙칙한 회색이라 주황으로 골랐다 */
   "i": "#A8501C", "!": "#E1534B", "^": "#F88F7D", "=": "#E9786E", "~": "#FADA78",
   /* 프라푸치노 컵 테두리. 다른 아이템 테두리(O)보다 연해서 하얀 쥐돌이 얼굴보다 컵이 먼저 눈에 띄지 않는다 */
-  "%": "#8C7462"};
+  "%": "#8C7462",
+  /* 색동 설빔(1.5.8): 자주 깃 · 고름 · 고름의 그늘 */
+  "$": "#A8325A", "@": "#C93A66", "#": "#8C2549"};
 Object.keys(CLOSET_PAL).forEach(k=>{ MOUSE_PAL[k] = CLOSET_PAL[k]; });
 
 const CLOSET_SLOTS = [["head","머리"],["face","얼굴"],["body","몸"],["hand","손"]];
@@ -434,38 +436,39 @@ const CLOSET_ITEMS = [
       "4U64UU4..............4UU46U4",
       ".46UU4................4UU64.",
       "..444..................444.."]},
-  /* 색동 설빔: 색동 소매 · 노랑 저고리(흰 깃 · 빨간 고름) · 남색 쾌자 · 허리띠 · 파란 바지. 몸 칸(w c)에만 칠한다.
+  /* 색동 설빔: 색동 소매 · 노랑 저고리(흰 동정 · 자주 깃) · 옆으로 맨 자주 고름 · 연한 바지. 몸 칸(w c)에만 칠한다.
+     처음 그림은 남색 쾌자에 고름이 가운데로 곧아 넥타이 맨 재킷처럼 보여서 다시 그렸다. 앱 아이콘(appicon.js "seol")도 이 옷을 입는다.
      달리면 등 뒤로 색동 꽃잎이 흩날린다(run.petals) */
   {id:"seolbim", slot:"body", name:"색동 설빔", price:120, y:22, season:SEOL, rows:[
-      "888888DDKhYYYYYYYYhKDD888888",
-      "YYYYYYDDKYhYYYYYYhYKDDYYYYYY",
-      "aaaaaaDDKYYhYYYYhYYKDDaaaaaa",
-      "vvvvvvDDKYYY8888YYYKDDvvvvvv",
-      "PPPPPPDDKYYYY88YYYYKDDPPPPPP",
-      "888888DDKYYYY88YYYYKDD888888",
-      "YYYYYYDDKYYYY88YYYYKDDYYYYYY",
-      "aaaaaaDDKYYYY88YYYYKDDaaaaaa",
-      "9999999999999999999999999999",
-      "DDDDDDDDKbbbbbbbbbbKDDDDDDDD",
-      "DDDDDDDDKbbbbbbbbbbKDDDDDDDD",
-      "DDDDDDDDKbbbbbbbbbbKDDDDDDDD",
+      "888888yY$$h......h$$Yy888888",
+      "YYYYYYyYY$$h....h$$YYyYYYYYY",
+      "aaaaaayYYY$$h..h$$YYYyaaaaaa",
+      "vvvvvvyYYYY$$hh$$YYYYyvvvvvv",
+      "PPPPPPyYYYYY$$$$YYYYYyPPPPPP",
+      "888888yYYYYYY$#@@Y@@Yy888888",
+      "YYYYYYyYYYYYY@####@@@yYYYYYY",
+      "aaaaaayYYYYYY@@#@@@YYyaaaaaa",
+      "YYYYYYyYYYYY@@Y@@YYYYyYYYYYY",
+      "YYYYYYyYYYYY@@YY@@YYYyYYYYYY",
+      "yyyyyyyyyyy@@yyy@@yyyyyyyyyy",
+      "bbbbbbbbbbb@@bbbbbbbbbbbbbbb",
       "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "bbbbbbbbbSSSSSSSSSSbbbbbbbbb"],
     perk:"달리면 색동 꽃잎이 흩날려요",
     run:{y:22, cells:"wc", petals:true, rows:[
-        "hhhhhhhhYY88888KDDDDDDDDDDDD",
-        "hhhhhhhhYYYYYYYKDDDDDDDDDDDD",
-        "YYYYYYYY88aaaaaKDDDDDDDDDDDD",
-        "YYYYYYYY88vvvvvKDDDDDDDDDDDD",
-        "YYYYYYYY88PPPPPKDDDDDDDDDDDD",
-        "YYYYYYYY8888888KDDDDDDDDDDDD",
-        "YYYYYYYY88YYYYYKDDDDDDDDDDDD",
-        "YYYYYYYY88aaaaaKDDDDDDDDDDDD",
-        "9999999999999999999999999999",
-        "bbbbbbbbbbbbbbbKDDDDDDDDDDDD",
-        "bbbbbbbbbbbbbbbKDDDDDDDDDDDD",
-        "bbbbbbbbbbbbbbbKDDDDDDDDDDDD",
+        "hhhhh$$Y8888888yYYYYYYYYYYYY",
+        "hhhh$$YYYYYYYYYyYYYYYYYYYYYY",
+        "hhh$$YYYaaaaaaayYYYYYYYYYYYY",
+        "hhh@@@YYvvvvvvvyYYYYYYYYYYYY",
+        "hhh@##@YPPPPPPPyYYYYYYYYYYYY",
+        "YYY@@@YY8888888yYYYYYYYYYYYY",
+        "YYYY@@YYYYYYYYYyYYYYYYYYYYYY",
+        "YYYYY@@YYYYYYYYYYYYYYYYYYYYY",
+        "YYYYY@@YYYYYYYYYYYYYYYYYYYYY",
+        "yyyyyy@@yyyyyyyyyyyyyyyyyyyy",
+        "bbbbbb@@bbbbbbbbbbbbbbbbbbbb",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "SSSSSSSSSSSSSSSSSSSSSSSSSSSS"]}},
   /* 두 손으로 드는 복주머니: 분홍 주머니 · 금빛 매듭 */

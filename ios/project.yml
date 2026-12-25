@@ -24,7 +24,7 @@ packages:
 settings:
   base:
     MARKETING_VERSION: "1.5.8"
-    CURRENT_PROJECT_VERSION: "45"
+    CURRENT_PROJECT_VERSION: "46"
 
 targets:
   Amgijwi:

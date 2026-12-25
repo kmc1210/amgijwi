@@ -45,8 +45,27 @@ const LEGACY = {
   known: [], needReview: [], sess: null
 };
 
+/* 홈을 열면 치즈를 주는 날(크리스마스 12/24 · 25, 설 연휴 2/5 ~ 8)에 테스트를 돌리면 선물이 끼어들어 치즈 수 · 말풍선이 어긋난다.
+   그런 날에는 브라우저의 오늘을 나흘(설은 엿새) 전으로 옮긴다. 선물 테스트는 스스로 날짜를 정하니 그대로 돈다 */
+async function dodgeGiftDays(browser){
+  const now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate();
+  const days = md === 1224 || md === 1225 ? 4 : md >= 205 && md <= 208 ? 6 : 0;
+  if(!days) return;
+  const shim = off => {
+    const Real = Date;
+    const D = function(...a){ return !new.target ? new Real(Real.now() + off).toString() : a.length ? new Real(...a) : new Real(Real.now() + off); };
+    D.prototype = Real.prototype; D.now = () => Real.now() + off; D.parse = Real.parse; D.UTC = Real.UTC;
+    window.Date = D;
+  };
+  const make = browser.newContext.bind(browser);
+  browser.newContext = async o => { const c = await make(o); await c.addInitScript(shim, -days * 864e5); return c; };
+  browser.newPage = async o => (await browser.newContext(o)).newPage();
+  console.log(`선물을 주는 날이라 브라우저의 오늘을 ${days}일 전으로 옮겨 돌린다`);
+}
+
 (async () => {
   const browser = await chromium.launch();
+  await dodgeGiftDays(browser);
   const page = await browser.newPage();
 
   const errors = [];
@@ -1262,7 +1281,7 @@ const LEGACY = {
   {
     const base = (fs.readFileSync(path.resolve(__dirname, "..", "www", "js", "appicon.js"), "utf8").match(/let ICON_BASE = "(\w+)"/) || [])[1];
     const xmasIcon = fs.readFileSync(path.join(iosDir, "Assets.xcassets", "AppIcon-Xmas.appiconset", "icon-1024.png"));
-    ok("ICON_BASE 를 읽었다", base === "xmas" || base === "default", base);
+    ok("ICON_BASE 를 읽었다", ["xmas", "default", "seol"].indexOf(base) >= 0, base);
     eq("기본 아이콘 그림이 ICON_BASE 와 맞다(크리스마스면 AppIcon-Xmas 와 같은 파일)", icon.equals(xmasIcon), base === "xmas");
   }
 
@@ -4311,9 +4330,9 @@ const LEGACY = {
       r.ids = seolIds.join(",");
       r.sale = ["2026-12-31", "2027-01-01", "2027-02-21", "2027-02-22"].map(d => closetOnSale(closetItem("bokgeon"), d));
       r.theme = ["2026-12-31", "2027-01-01", "2027-02-21", "2027-02-22"].map(d => closetOnSale(themeShopItem("seol"), d));
-      // 설빔: 몸 칸만 칠하고(색동 소매 · 노랑 저고리 · 빨간 고름), 복주머니를 들면 팔에도 색동 소매
+      // 설빔: 몸 칸만 칠하고(색동 소매 · 노랑 저고리 · 자주 깃과 고름 · 연한 바지), 복주머니를 들면 팔에도 색동 소매
       const plain = dressRows(MOUSE.day, "stand", {}), sb = dressRows(MOUSE.day, "stand", {body: "seolbim"}), both = dressRows(MOUSE.day, "stand", {body: "seolbim", hand: "bokjumeoni"});
-      r.paint = [sb[22][1] === plain[22][1], sb[24].indexOf("8") >= 0 || sb[22].indexOf("8") >= 0, sb[25][13], sb[30][12], plain.slice(0, 20).join("") === sb.slice(0, 20).join("")];
+      r.paint = [sb[22][1] === plain[22][1], sb[24].indexOf("8") >= 0 || sb[22].indexOf("8") >= 0, sb[26][13], sb[28][14], sb[34][4], plain.slice(0, 20).join("") === sb.slice(0, 20).join("")];
       r.pouchFront = both[27].indexOf("RR") >= 0 && both[28].indexOf("q") >= 0;
       r.horn = dressRows(MOUSE.day, "stand", {head: "yanghorn"})[6].slice(0, 7);
       // 달리면 색동 꽃잎이 흩날린다(눈송이와 같은 길)
@@ -4390,7 +4409,7 @@ const LEGACY = {
     eq("설날 아이템 네 가지", r.ids, "bokgeon,yanghorn,seolbim,bokjumeoni");
     eq("설날 옷은 1/1 ~ 2/21 에 판다", r.sale, [false, true, true, false]);
     eq("설날 아침 테마도 1/1 ~ 2/21", r.theme, [false, true, true, false]);
-    eq("설빔은 몸 칸만 칠한다(바깥은 그대로 · 고름 빨강 · 허리띠 · 머리는 그대로)", r.paint, [true, true, "8", "9", true]);
+    eq("설빔은 몸 칸만 칠한다(바깥은 그대로 · 자주 깃 · 고름 매듭 · 바지 · 머리는 그대로)", r.paint, [true, true, "$", "#", "b", true]);
     ok("복주머니를 들면 금빛 매듭 주머니가 앞에 보인다", r.pouchFront);
     eq("양 뿔은 귀 바깥에 말린다", r.horn, "4U4.4U4");
     eq("설빔만 달릴 때 효과가 있다", r.runFx, [true, false]);
@@ -4599,6 +4618,9 @@ const LEGACY = {
       await wait(1700); r.later = [on(), $("#dlgT").textContent]; $("#dlgNo").click();   // 그 창을 닫고 1.5초 뒤에 묻는다
       // 아이콘 그림: 기본과 크리스마스(산타 모자 빨강 · 밤하늘)
       r.svg = [/#382A21/.test(appIconSVG("default")), /#16223F/.test(appIconSVG("xmas")), /#382A21/.test(appIconSVG("xmas"))];
+      const seolSvg = appIconSVG("seol");
+      r.seolSvg = [/#1F3A5F/.test(seolSvg), /#8A5430/.test(seolSvg), /#C93A66/.test(seolSvg), /undefined|NaN/.test(seolSvg)];
+      r.palClash = Object.keys(CLOSET_PAL).length === new Set(Object.keys(CLOSET_PAL)).size && ["$", "@", "#"].every(k => /^#[0-9A-F]{6}$/.test(MOUSE_PAL[k]));
       const ids = [...document.querySelectorAll("svg.appicon linearGradient")].map(g => g.id);
       r.ids = ids.length > 2 && new Set(ids).size === ids.length;
       window.Date = realDate; window.webkit = realWk; delete window.__amgijwiIcon; ICON_BASE = r.baseNow; iconCardSync();
@@ -4606,7 +4628,9 @@ const LEGACY = {
       delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText(); go("home");
       return r;
     });
-    eq("1.5.8 은 기본 아이콘을 원래 그림으로 되돌렸다", r.baseNow, "default");
+    eq("1.5.8 의 기본 아이콘은 설날 그림", r.baseNow, "seol");
+    eq("설날 아이콘: 남색 바탕 · 뿔 · 자주 고름, 빠진 색 없음", r.seolSvg, [true, true, true, false]);
+    ok("설빔 색 세 가지가 팔레트에 있다", r.palClash);
     eq("기본 아이콘이 크리스마스인 동안은 묻지도 칸을 보이지도 청하지도 않는다", r.base, [false, "none", 0, ""]);
     eq("아이콘을 바꿀 수 없는 기기면 묻지도 칸을 보이지도 않는다", r.unsupported, [false, "none", 0]);
     eq("11월 25일 전에는 묻지 않는다", r.nov, [false, "none"]);
