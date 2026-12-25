@@ -125,8 +125,9 @@ Actions 실행 결과의 `ios-screenshot` 를 받아 보면 된다.
 node ios/make-icon.js
 ```
 
-`www/js/core.js` 의 쥐돌이 도트에서 다시 그린다. 구도는 스크립트 위쪽의
-`CELL`(칸 크기) · `TOP`(위 여백) · 배경색 두 개로 정한다.
+쥐돌이 도트(`www/js/core.js`)와 옷장 옷(`www/js/closet.js`)에서 다시 그린다. 어떤 그림을 쓸지는
+`www/js/appicon.js` 의 `ICON_BASE`(`default` 원래 · `xmas` 크리스마스 · `seol` 설날)로 정하고, 구도와 배경색도 그 파일에 있다.
+설날 그림은 설이 지나면(2027년 2월 21일 무렵) 바꾼 업데이트를 낸다.
 
 `www/apple-touch-icon.png`(180px)를 늘려 쓰지 않는다. 1024 와 비율이 맞지 않아
 칸이 들쭉날쭉해지고, 그 파일 자체가 한 번 줄이면서 뭉개져 색이 108가지나 된다.
