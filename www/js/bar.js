@@ -104,10 +104,10 @@ function ingList(k){
   return base.concat(mine);
 }
 /* 고르기 창에 나오는 재료 — 숨긴 기본 재료는 빼되, 연습 중인 카드가 쓰는 재료는 둔다(정답을 고를 수 있게) */
-function pickList(k){
+function pickList(k, keepUsed){
   const all = ingList(k), used = {};
   /* 외워서 연습에서 이 카드 재료만 다시 보이면 정답이 새므로, 내 음료 카드 어디선가 쓰는 재료는 모두 둔다 */
-  if(CARD && view === "prac") cards().concat([CARD]).forEach(c=>c.steps.forEach(a=>{ if(a.k === k) used[ingKey(a)] = 1; }));
+  if(keepUsed || (CARD && view === "prac")) cards().concat(keepUsed || !CARD ? [] : [CARD]).forEach(c=>c.steps.forEach(a=>{ if(a.k === k) used[ingKey(a)] = 1; }));
   const l = all.filter(x=>!x.h || used[x.id]);
   return l.length ? l : all;
 }
@@ -228,6 +228,14 @@ function pourInto(k, dBase, col){
   else if(k === "whip") whipN += dBase;
   else if(k === "drizzle") drizN += dBase;
   else addLayer(k, d.ml ? dBase * d.ml : dBase, col || d.col);
+}
+/* 한 번(60ms · 한 펌프)에 붓는 양.
+   얼음이 든 컵은 붓는 물이 얼음 틈부터 채워 눈금이 빨리 오른다. 틈을 채우는 동안은 덜 부어 눈금이 얼음 없을 때와 같은 빠르기로 오르게 한다 */
+function pourStep1(k){
+  const d = T[k];
+  let dv = d.count ? 1 : d.rate;
+  if(d.fill && k !== "ice" && iceG > 0){ const gap = iceTop() - iceG * ICE_SOLID; if(gap > 0 && liquidMl() < gap) dv = dv * gap / iceTop(); }
+  return dv;
 }
 
 /* ───── 컵 그리기 (40x56 도트) ───── */
@@ -391,14 +399,18 @@ function recAdd(x){
   renderLog(); renderSteps(); hint();
 }
 function replay(){
+  pourRecs(rec);
+  renderCup(null, curTarget());
+}
+/* 빈 컵에 기록을 처음부터 다시 붓는다 */
+function pourRecs(l){
   resetCup(); drizCol = null;
-  rec.forEach(x=>{
+  l.forEach(x=>{
     if(x.k === "stir"){ if(layers.length) layers = [{k:"mix", ml:liquidMl(), col:COL_MIX}]; }
     else if(x.k === "lid") lidOn = true;
     else if(x.k === "shot") addLayer("shot", 18 * x.t, ingCol(x));
     else if(x.k !== "hand"){ if(x.k === "drizzle") drizCol = ingCol(x); pourInto(x.k, x.base, ingCol(x)); }
   });
-  renderCup(null, curTarget());
 }
 /* 보며 연습: 지금 할 수 있는 단계들 — 아직 안 맞춘 첫 묶음 안의 단계(묶음이면 여럿) */
 function nextSteps(){
@@ -471,9 +483,7 @@ function down(btn, e){
   if(btn.setPointerCapture && e.pointerId != null){ try{ btn.setPointerCapture(e.pointerId); }catch(_){} }
   const prevBase = contOf(k, i) ? rec[rec.length - 1].base : 0;
   const step = ()=>{
-    /* 얼음이 든 컵은 붓는 물이 얼음 틈부터 채워 눈금이 빨리 오른다. 틈을 채우는 동안은 덜 부어 눈금이 얼음 없을 때와 같은 빠르기로 오르게 한다 */
-    let dv = d.count ? 1 : d.rate;
-    if(d.fill && k !== "ice" && iceG > 0){ const gap = iceTop() - iceG * ICE_SOLID; if(gap > 0 && liquidMl() < gap) dv = dv * gap / iceTop(); }
+    const dv = pourStep1(k);
     pourInto(k, dv, col); pourV += dv;
     meter(k, i, prevBase + pourV);
     renderCup({k:k, c:col}, curTarget());
@@ -807,10 +817,11 @@ function renderList(){
     '<div class="bx-cbtns"><button class="bx-btn" id="bar-lPrac">연습하기 (' + (mode === "see" ? "보며" : "외워서") + ')</button><div class="bx-row bx-two"><button class="bx-btn ghost" id="bar-lFix">단계 다듬기</button>' + (sel.ex ? "" : '<button class="bx-btn ghost bx-del" id="bar-lDel">' + (delArm === sel.id ? "한 번 더 누르면 지워요" : "지우기") + '</button>') + '</div></div>' +
     '<div class="bx-lab2">음료 카드</div><ul class="bx-cards">' + list.map(c=>'<li><button class="bx-card' + (c.id === selId ? " on" : "") + '" data-id="' + esc(c.id) + '"><span class="bx-mcup">' + cardCup(c) + '</span><span class="bx-cw"><b>' + esc(c.name) + '</b><small>' + esc([c.ex ? "예시" : "", c.temp, c.cup, "단계 " + c.steps.length].filter(Boolean).join(" · ")) + '</small></span><span class="bx-tag' + (c.best == null ? "" : " ok") + '">' + (c.ex ? "예시" : c.best == null ? "아직" : c.best + "점") + '</span></button></li>').join("") + '</ul>' +
     (cards().length ? "" : '<p class="bx-empty">아직 내 음료가 없어요. 아래 "새 음료 만들기"로 바에서 직접 만들어 정답을 적어요.</p>') +
-    '<button class="bx-btn ghost bx-addrow bx-new" id="bar-lNew">+ 새 음료 만들기</button>';
+    '<div class="bx-row"><button class="bx-btn ghost bx-addrow bx-new" id="bar-lNew">+ 새 음료 만들기</button>' + (cards().length && isDot() ? '<button class="bx-btn ghost" id="bar-lCafe">쥐돌이 카페로</button>' : "") + '</div>';
   B("list").querySelectorAll(".bx-card").forEach(b=>{ b.onclick = ()=>{ selId = b.dataset.id; delArm = null; haptic("selection"); renderList(); }; });
   B("lPrac").onclick = ()=>startPrac(sel);
   B("lFix").onclick = ()=>openTidyFromCard(sel);
+  if(B("lCafe")) B("lCafe").onclick = ()=>openCafe();
   B("lNew").onclick = ()=>{ makeRid = ""; CUP = "16oz"; startMake(null); };
   if(B("lDel")) B("lDel").onclick = ()=>{
     if(delArm !== sel.id){ delArm = sel.id; renderList(); return; }
@@ -966,6 +977,14 @@ function barLeave(){ stopTimers(); const g = B("guide"); if(g) g.hidden = true; 
 window.openBar = openBar;
 window.barLeave = barLeave;
 window.cleanBarCfg = cleanBar;
+/* 쥐돌이 카페(cafe.js · cafeart.js)가 같이 쓰는 것: 도구 · 재료 · 음료 카드 · 채점 · 컵. 두 화면이 같이 뜨는 일이 없어 컵도 하나를 나눠 쓴다 */
+window.barKit = {T:T, IP:IP, ICON:ICON, ORDER:ORDER, NOAMT:NOAMT, CUPLINE:CUPLINE, MAX_STEPS:MAX_STEPS, draw:draw, nm:nm, cards:cards, cardCup:cardCup, pickList:k=>pickList(k, true),
+  ingOf:ingOf, ingName:ingName, ingCol:ingCol, sameIng:sameIng, stepText:stepText, recLine:recLine, grade:grade, recVal:recVal,
+  openMake:()=>{ if(openBar()){ makeRid = ""; CUP = "16oz"; startMake(null); } },
+  cup:{state:()=>({layers:layers, iceG:iceG, whipN:whipN, drizN:drizN, drizCol:drizCol, lidOn:lidOn, CUP:CUP}), cap:cap, liquidMl:liquidMl, liquidTop:liquidTop, iceTop:iceTop, frac:cupFrac,
+    reset:size=>{ CUP = own(CUPS, size) ? size : "16oz"; resetCup(); drizCol = null; },
+    pour:x=>{ const dv = pourStep1(x.k), col = ingCol(x); if(x.k === "drizzle") drizCol = col; pourInto(x.k, dv, col); return dv; },
+    replay:pourRecs}};
 window.barTest = {judge:judge, cupOf:cupOf, stepText:stepText, grade:grade, cleanBar:cleanBar, cleanSteps:cleanSteps, snapFill:snapFill, ingList:ingList,
   state:()=>({view:view, mode:mode, rec:rec, card:CARD ? CARD.name : null, busy:busy, armed:armed, cup:CUP}),
   startPrac:id=>startPrac(cardById(id)), startMake:()=>startMake(null), tidyRows:()=>tidyRows, openIng:openIng, openList:openList, EX:EX};
