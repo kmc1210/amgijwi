@@ -980,7 +980,7 @@ window.cleanBarCfg = cleanBar;
 /* 쥐돌이 카페(cafe.js · cafeart.js)가 같이 쓰는 것: 도구 · 재료 · 음료 카드 · 채점 · 컵. 두 화면이 같이 뜨는 일이 없어 컵도 하나를 나눠 쓴다 */
 window.barKit = {T:T, IP:IP, ICON:ICON, ORDER:ORDER, NOAMT:NOAMT, CUPLINE:CUPLINE, MAX_STEPS:MAX_STEPS, draw:draw, nm:nm, cards:cards, cardCup:cardCup, pickList:k=>pickList(k, true),
   ingOf:ingOf, ingName:ingName, ingCol:ingCol, sameIng:sameIng, stepText:stepText, recLine:recLine, grade:grade, recVal:recVal,
-  openMake:()=>{ if(openBar()){ closeGuide(); makeRid = ""; CUP = "16oz"; startMake(null); } },
+  openMake:()=>{ if(openBar()){ makeRid = ""; CUP = "16oz"; startMake(null); } },
   cup:{state:()=>({layers:layers, iceG:iceG, whipN:whipN, drizN:drizN, drizCol:drizCol, lidOn:lidOn, CUP:CUP}), cap:cap, liquidMl:liquidMl, liquidTop:liquidTop, iceTop:iceTop, frac:cupFrac,
     reset:size=>{ CUP = own(CUPS, size) ? size : "16oz"; resetCup(); drizCol = null; },
     pour:x=>{ const dv = pourStep1(x.k), col = ingCol(x); if(x.k === "drizzle") drizCol = col; pourInto(x.k, dv, col); return dv; },

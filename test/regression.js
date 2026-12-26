@@ -5512,14 +5512,14 @@ async function dodgeGiftDays(browser){
       r.clean = [cleanCafeCfg(null), cleanCafeCfg({v: 2}), cleanCafeCfg({v: 1, tut: 1, tip: -5, seq: "x", day: 2.7, own: ["st3", "syrup", "nope", "d-apr1", "d-apr2"], deco: ["d-apr1", "d-apr2", "d-flag"], m: {a: {on: 1, star: 9, lv: 99, due: "7", sig: 5}, b: null}})];
 
       // 설명: 예시는 여기서만. 음료가 없으면 문을 못 연다
-      data.cafe = undefined; bar([]); start(D0);
+      data.hints = (data.hints || []).filter(h => h !== "barGuide2"); data.cafe = undefined; bar([]); start(D0);
       r.tut = [$("#s-cafe").classList.contains("active"), !!$("#cafe-tut")];
       $("#cafe-tut").click(); $("#cafe-start").click();
       r.tutMake = [T.cur().c.name, document.querySelectorAll("#s-cafe .cf-tool").length, !!$("#cafe-peek")];
       T.right(); $("#cafe-serve").click(); go1();
       r.tutEnd = [T.get().tut, T.get().tip, !!$("#cafe-mk"), !$("#cafe-open")];
       $("#cafe-mk").click(); await wait(30);
-      r.mk = [$("#s-bar").classList.contains("active"), barTest.state().view];
+      r.mk = [$("#s-bar").classList.contains("active"), barTest.state().view, !$("#bar-guide").hidden];
 
       // 새 메뉴 넷: 메뉴판은 세 칸, 첫날은 보고 외워도 별을 받는다
       bar([card("a"), card("b"), card("c"), card("d")]); start(D0);
@@ -5577,6 +5577,26 @@ async function dodgeGiftDays(browser){
       delete bk.data.cafe; applyBackup(JSON.stringify(bk), true); r.restoreOld = same() === now;
       r.pack = Object.keys(recipePack(data.drinks.slice(0, 1).map(d => d.id))).indexOf("cafe") < 0;
       renderSettings(); $("#wipeAll").click(); $("#dlgYes").click(); r.wipe = same() === now;
+
+      // 실제로 붓기: 가득 찬 컵에 얼음을 또 눌러도 빈 단계가 안 생기고, 다른 손가락이 떨어져도 붓던 것은 이어진다
+      const make = steps => { data.cafe = {v: 1, tut: true}; const c = card("z"); c.steps = barTest.cleanSteps(steps); bar([c]); start(D0); $("#cafe-open").click(); $("#cafe-start").click(); };
+      const tool = k => document.querySelector('#s-cafe .cf-tool[data-k="' + k + '"]');
+      const ev = (k, t) => tool(k).dispatchEvent(new PointerEvent(t, {bubbles: true, cancelable: true}));
+      const until = f => new Promise(res => { const t0 = Date.now(), h = setInterval(() => { if(f() || Date.now() - t0 > 6000){ clearInterval(h); res(); } }, 20); });
+      make([{k: "ice", f: 1, lab: "가득"}, {k: "water", f: .8, lab: "8부"}]);
+      ev("ice", "pointerdown"); await until(() => T.recs()[0].frac >= 1); await wait(150); ev("ice", "pointerup"); ev("ice", "pointerdown"); ev("ice", "pointerup");
+      const g0 = T.recs()[0].base; ev("stir", "pointerdown"); await until(() => T.recs().length > 1); ev("ice", "pointerdown"); ev("ice", "pointerup");
+      r.full = [g0 > 0, T.recs().map(x => x.k).join(",")];
+      $("#cafe-undo").click(); ev("water", "pointerdown"); const w0 = T.recs()[1].base; ev("hot", "pointerup"); await until(() => T.recs()[1].base > w0); r.finger = T.recs()[1].base > w0; ev("water", "pointerup");
+      // 컵보다 많은 스쿱도 끝까지 담기고 숫자가 보인다
+      make([{k: "ice", t: 4, u: "스쿱"}]);
+      ev("ice", "pointerdown"); await until(() => T.recs()[0].base >= 400); ev("ice", "pointerup");
+      r.scoop = [T.recs()[0].base >= 400, !!$("#cafe-meter b")];
+      // 같은 재료를 이어서 두 번 넣는 레시피
+      make([{k: "syrup", i: "syrup.vanilla", t: 1, u: "펌프"}, {k: "syrup", i: "syrup.vanilla", t: 1, u: "펌프"}]);
+      ev("syrup", "pointerdown"); document.querySelector('#cafe-over [data-id="syrup.vanilla"]').click();
+      for(let i = 0; i < 3; i++){ ev("syrup", "pointerdown"); ev("syrup", "pointerup"); }
+      r.twice = T.recs().map(x => x.base).join(","); go("home");
       T.setDay(null);
       window.__amgijwiNative = undefined; delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
       data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); go("home");
@@ -5588,7 +5608,7 @@ async function dodgeGiftDays(browser){
     eq("카페: 처음이면 설명부터", r.tut, [true, true]);
     eq("카페 설명: 예시 한 잔 · 도구 17개 · 레시피 버튼 없음", r.tutMake, ["예시 아메리카노", 17, false]);
     eq("카페 설명 뒤: 팁은 없고, 내 음료가 없으면 만들기로", r.tutEnd, [true, 0, true, true]);
-    eq("내 음료 만들기는 바 연습의 만들기로", r.mk, [true, "make"]);
+    eq("내 음료 만들기는 바 연습의 만들기로 · 처음이면 안내도", r.mk, [true, "make", true]);
     eq("노점 메뉴판은 세 칸까지 저절로 올린다", r.board, "abc");
     eq("첫 영업: 손님 셋이 서로 다른 메뉴를", r.first, [3, 3]);
     eq("첫 잔: 팁 10 · 별 하나 · 일찍 마감 버튼", r.tip1, [10, 1, true]);
@@ -5597,6 +5617,10 @@ async function dodgeGiftDays(browser){
     eq("다음 날: 기억해서 팁 +3 · 둘째 별 · 이틀 뒤 확인", r.day2, [99, 6, 2]);
     eq("레시피를 보면 팁 절반 · 별 그대로 · 같은 영업에서 한 번 더", r.peek, [5, 2, true, true, 4, true]);
     eq("다른 화면으로 가면 영업을 접는다", r.leave, [null, ""]);
+    eq("가득 찬 컵에 얼음을 또 눌러도 단계가 늘지 않는다", r.full, [true, "ice,stir"]);
+    ok("다른 손가락이 떨어져도 붓던 것은 이어진다", r.finger);
+    eq("스쿱으로 적은 얼음은 컵보다 많아도 담기고 숫자가 보인다", r.scoop, [true, true]);
+    eq("이어서 두 번 넣는 레시피는 누를 때마다 다음 단계로, 다 채우면 마지막에 더한다", r.twice, "1,2");
     ok("다시 외울 메뉴가 가장 먼저", r.weakFirst);
     eq("틀리면 별은 줄지 않고 한 번 더 주문", r.wrong, [true, 4, true, true]);
     eq("메뉴 하나면 손님 둘", r.one, 2);

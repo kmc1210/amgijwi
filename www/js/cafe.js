@@ -134,7 +134,7 @@ function scene(mood, guests, walk){
   const ap = DECO.filter(d=>d.apron && C.deco.indexOf(d.id) >= 0)[0];
   A.apron(ap ? ap.apron : "green");
   Q("scene").hidden = false;
-  Q("scene").innerHTML = A.scene(stage(), C.own.filter(id=>id.indexOf("d-") !== 0).concat(C.deco), mood, guests, walk);
+  Q("scene").innerHTML = A.scene(stage(), C.own.filter(id=>id.indexOf("d-") !== 0).concat(C.deco), mood, guests, walk).replace("<svg", '<svg preserveAspectRatio="xMidYMax slice"');      // 높이가 모자라면 하늘 쪽을 자른다
 }
 function view(html){ Q("view").innerHTML = html; Q("view").scrollTop = 0; }
 function closeSheet(){ Q("sheet").hidden = true; }
@@ -265,10 +265,10 @@ function make(){
   each(".cf-tool", b=>{
     const k = b.dataset.k;
     b.onpointerdown = e=>{ e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} down(b, k); };
-    b.onpointerup = b.onpointercancel = b.onlostpointercapture = up;
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = ()=>up(b);          // 다른 손가락이 떨어져도 붓던 것은 이어진다
     b.oncontextmenu = e=>e.preventDefault();
     b.onkeydown = e=>{ if((e.key === " " || e.key === "Enter") && !e.repeat){ e.preventDefault(); down(b, k); } };
-    b.onkeyup = b.onblur = up;
+    b.onkeyup = b.onblur = ()=>up(b);
   });
   on("peek", ()=>{
     if(busy || pour) return;
@@ -302,6 +302,13 @@ function room(k, i){
   if(cont || recs.length < K.MAX_STEPS) return true;
   toast("단계는 " + K.MAX_STEPS + "개까지예요"); return false;
 }
+/* 양으로 적은 단계(g · 스쿱 · ml)가 있는 도구인가 — 그러면 붓는 동안 숫자를 보여 준다. 선 · 부로 적은 도구는 컵을 보고 맞춘다 */
+function byAmt(k){ return !T[k].fill || cur.c.steps.some(a=>a.k === k && a.t); }
+/* 얼음은 컵 위로 쌓이지 않는다. 양으로 적은 얼음은 컵보다 많을 수도 있어 막지 않는다 */
+function iceFull(k){ return k === "ice" && !byAmt(k) && K.cup.iceTop() >= K.cup.cap(); }
+/* 같은 재료를 이어서 두 번 넣는 레시피면, 손을 뗐다 다시 누를 때 다음 단계로 적는다 */
+function sameRun(l, x){ let n = 0, best = 0; l.forEach(a=>{ n = a.k === x.k && K.sameIng(a, x) ? n + 1 : 0; best = Math.max(best, n); }); return best; }
+function tailRun(x){ let n = 0; for(let j = recs.length - 1; j >= 0 && recs[j].k === x.k && K.sameIng(recs[j], x); j--) n++; return n; }
 function down(b, k){
   if(busy || pour) return;
   const d = T[k], l = K.NOAMT[k] ? [] : K.pickList(k);
@@ -316,23 +323,23 @@ function down(b, k){
   }
   if(l.length > 1 && (k === "shot" || !armed[k])){ choose(k); return; }
   const i = l.length > 1 ? armed[k] : l[0].id;
-  if(!room(k, i)) return;
+  if(!room(k, i) || iceFull(k)) return;
   closeOver(); haptic("selection");
   if(k === "shot"){ shot(i); return; }
-  const last = recs[recs.length - 1], cont = !!last && last.k === k && K.sameIng(last, {k:k, i:i}), rec = cont ? last : {k:k, i:i, base:0, frac:null};
+  const last = recs[recs.length - 1], x = {k:k, i:i}, cont = !!last && last.k === k && K.sameIng(last, x) && tailRun(x) >= sameRun(cur.c.steps, x), rec = cont ? last : {k:k, i:i, base:0, frac:null};
   if(!cont) recs.push(rec);
   pour = {b:b, k:k}; b.classList.add("press");
   const step = ()=>{
-    if(k === "ice" && K.cup.iceTop() >= K.cup.cap()) return;          // 얼음은 컵 위로 쌓이지 않는다
+    if(iceFull(k)) return;
     rec.base += K.cup.pour({k:k, i:i});
     if(d.fill) rec.frac = Math.min(k === "ice" ? 1 : 9, K.cup.frac(k));
-    Q("meter").innerHTML = esc(K.ingName(rec)) + (d.fill ? "" : "<b>" + Math.round(rec.base) + "</b>" + esc(d.base));
+    Q("meter").innerHTML = esc(K.ingName(rec)) + (!byAmt(k) ? "" : "<b>" + Math.round(rec.base) + "</b>" + esc(d.base));
     cup({k:k, c:K.ingCol(rec)});
   };
   step(); timer = setInterval(step, d.count ? d.tick : 60);
 }
-function up(){
-  if(!pour) return;
+function up(b){
+  if(!pour || (b && pour.b !== b)) return;
   clearInterval(timer); timer = null;
   const p = pour; pour = null; p.b.classList.remove("press");
   if(!Q("cup")) return;
