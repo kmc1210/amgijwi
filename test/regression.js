@@ -5600,6 +5600,7 @@ async function dodgeGiftDays(browser){
       T.setDay(null);
       window.__amgijwiNative = undefined; delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
       data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); go("home");
+      openModeSheet(sampleDefs()); r.web = !document.querySelector('#sheetBody .row[data-mode="cafe"]') && !!document.querySelector('#sheetBody .row[data-mode="flip"]'); closeSheet();
       return r;
     });
     page.off("pageerror", onErr);
@@ -5639,6 +5640,7 @@ async function dodgeGiftDays(browser){
     ok("카페가 없던 백업이면 지금 카페를 둔다", r.restoreOld);
     ok("레시피 보내기에는 카페가 안 실린다", r.pack);
     ok("전체 삭제에도 카페는 남는다", r.wipe);
+    ok("웹(도트가 아닌 화면)에는 카페가 안 보인다", r.web);
     eq("카페 검사 중 스크립트 오류 없음", errs, []);
   }
 
