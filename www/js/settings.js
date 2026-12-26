@@ -525,6 +525,7 @@ function applyBackup(text, quiet){
       /* 치즈 · 옷은 백업을 따라간다. 예전 백업(옷장 없음)이면 지금 것을 둔다 */
       closet:d.closet ? restoreCloset(d.closet) : data.closet,
       bar:d.bar && d.bar.v === 2 ? cleanBarCfg(d.bar) : data.bar,   /* 바 연습 음료 카드 · 재료도 백업을 따라간다(bar.js). 1.5.7 전 백업(옛 내 도구 · 없음)이면 지금 것을 둔다 */
+      cafe:d.cafe && d.cafe.v === 1 ? cleanCafeCfg(d.cafe) : data.cafe,   /* 쥐돌이 카페(가게 · 팁 · 별)도 따라간다(cafe.js). 카페가 없던 백업이면 지금 것을 둔다 */
       bday:restoreBday(d.bday),           /* 생일도 백업을 따라간다 */
       nick:restoreNick(d.nick),           /* 이름도 백업을 따라간다 */
       review:data.review,                 /* 별점을 청한 기록은 이 기기 것을 둔다 */
@@ -603,6 +604,7 @@ $("#wipeAll").addEventListener("click", ()=>{
       haptic:data.haptic, tagRule:data.tagRule,      /* 빠지면 개봉관리가 규칙 없이 그려지다 멈춘다 */
       closet:data.closet, bday:data.bday,            /* 치즈 · 옷 · 생일은 레시피가 아니라 남긴다 */
       bar:data.bar,                                  /* 바 연습 음료 카드 · 재료는 매장 규칙이라 남긴다 */
+      cafe:data.cafe,                                /* 음료 카드가 남으니 카페도 남긴다 */
       review:data.review,                            /* 별점을 청한 날을 잊으면 넉 달 간격이 깨진다 */
       nudge:data.nudge,                              /* 알림을 켜고 끈 것은 취향이라 남긴다 */
       nick:data.nick,                                /* 이름도 남긴다 */

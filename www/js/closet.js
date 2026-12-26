@@ -900,7 +900,7 @@ function homeSayFlush(){
   clearTimeout(homeSayT);
   if(!homeSayList.length || bdayHidden() || $("#sheet").classList.contains("on")) return;   // 시트(호외 등)를 닫으면 다시 부른다
   const since = Date.now() - bubbleSaidAt;
-  if(since < 3500){ homeSayT = setTimeout(homeSayFlush, 3550 - since); return; }
+  if(since >= 0 && since < 3500){ homeSayT = setTimeout(homeSayFlush, 3550 - since); return; }
   giftSay(homeSayList.shift());
   if(homeSayList.length) homeSayT = setTimeout(homeSayFlush, 3500);
 }

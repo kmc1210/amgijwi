@@ -5451,7 +5451,7 @@ async function dodgeGiftDays(browser){
       [100, "000,000,000,000", 0], [100, "000,000,000,000", 0], [92, "000,200,000,000", 0], [92, "000,000,000,002", 0], [75, "000,000,000,222", 0], [95, "000,000,000,000", 1], [92, "000,010,000,010", 0], [92, "000,200,000,000", 0]]);
     eq("만든 높이는 가까운 이름으로(±4%)", r.snap, ["1번 선", "가득", null, "8부"]);
     eq("선 맞추기 여유: ±5% 딱 맞음 · ±10% 아쉬움", r.judge, [true, true, "아쉬움", "다시 연습"]);
-    eq("학습 방식 시트에 바 연습(베타)", r.sheet, ["flip,blank,bar", true]);
+    eq("학습 방식 시트에 바 연습(베타)", r.sheet, ["flip,blank,bar,cafe", true]);
     eq("들어오면 내 음료 · 옛 정답과 내 도구는 지우고 · 예시 한 잔", r.open, [true, true, "list", true, true, 1, "예시", true]);
     eq("처음이면 안내 세 장, 끝까지 보면 다시 안 뜬다", r.guide, [true, 3, true, true]);
     eq("연습 시작: 예시 · 순서 다섯 줄 · 도구 17개 · 첫 도구가 반짝", r.prac, ["prac", "바닐라 라떼", true, 5, 17, true]);
@@ -5487,6 +5487,135 @@ async function dodgeGiftDays(browser){
     eq("매장 재료 지우기", r.ingDel, [0, 4]);
     eq("도트 글꼴 16px 이상(바 화면)", r.small, []);
     eq("바 연습 검사 중 스크립트 오류 없음", errs, []);
+  }
+
+  // ── 6-10cafe. 쥐돌이 카페(베타): 별 · 다시 묻기 · 주문 순서 · 팁 · 키우기 · 백업 ─────────────
+  {
+    const errs = [];
+    const onErr = e => errs.push(String(e));
+    page.on("pageerror", onErr);
+    const r = await page.evaluate(async () => {
+      const r = {};
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const backup = JSON.stringify(data);
+      const T = cafeTest, D0 = 20800;
+      let D = D0;
+      window.__amgijwiNative = true; document.documentElement.classList.add("dot"); applyEnvText();
+      const card = (id, n) => ({id: id, name: n || "메뉴" + id, temp: "ICE", cup: "16oz", steps: [{k: "ice", f: 1, lab: "가득"}, {k: "syrup", i: "syrup.vanilla", t: 2, u: "펌프"}, {k: "shot", i: "shot.esp", t: 2, u: "샷"}]});
+      const bar = l => { data.bar = cleanBarCfg({v: 2, cards: l, ings: []}); };
+      const start = d => { D = d; T.setDay(d); openCafe(); };
+      const go1 = () => document.querySelector("#cafe-sheetIn .cf-go").click();
+      const cup1 = bad => { $("#cafe-start").click(); T.right(); if(bad) T.recs().splice(1, 2); $("#cafe-serve").click(); };
+      const play = bad => { $("#cafe-open").click(); let g = 0; while(T.day() && g++ < 20){ cup1(bad); go1(); } return g; };
+
+      // 백업 거르기
+      r.clean = [cleanCafeCfg(null), cleanCafeCfg({v: 2}), cleanCafeCfg({v: 1, tut: 1, tip: -5, seq: "x", day: 2.7, own: ["st3", "syrup", "nope", "d-apr1", "d-apr2"], deco: ["d-apr1", "d-apr2", "d-flag"], m: {a: {on: 1, star: 9, lv: 99, due: "7", sig: 5}, b: null}})];
+
+      // 설명: 예시는 여기서만. 음료가 없으면 문을 못 연다
+      data.cafe = undefined; bar([]); start(D0);
+      r.tut = [$("#s-cafe").classList.contains("active"), !!$("#cafe-tut")];
+      $("#cafe-tut").click(); $("#cafe-start").click();
+      r.tutMake = [T.cur().c.name, document.querySelectorAll("#s-cafe .cf-tool").length, !!$("#cafe-peek")];
+      T.right(); $("#cafe-serve").click(); go1();
+      r.tutEnd = [T.get().tut, T.get().tip, !!$("#cafe-mk"), !$("#cafe-open")];
+      $("#cafe-mk").click(); await wait(30);
+      r.mk = [$("#s-bar").classList.contains("active"), barTest.state().view];
+
+      // 새 메뉴 넷: 메뉴판은 세 칸, 첫날은 보고 외워도 별을 받는다
+      bar([card("a"), card("b"), card("c"), card("d")]); start(D0);
+      r.board = Object.keys(T.get().m).filter(k => T.get().m[k].on).join("");
+      $("#cafe-open").click();
+      r.first = [T.day().q.length, new Set(T.day().q.map(x => x.c.id)).size];
+      cup1(); r.tip1 = [T.get().tip, T.stars(), $("#cafe-early") !== null]; go1(); cup1(); go1(); cup1(); go1();
+      r.day1 = [T.get().tip, T.stars(), T.get().day, T.day()];
+      // 같은 날 또 열어도 별은 하루 하나
+      $("#cafe-next").click(); play(); r.same = [T.get().tip, T.stars()];
+      // 다음 날: 확인할 날이라 팁 +3, 둘째 별. 다음 확인은 이틀 뒤
+      start(D0 + 1); play(); r.day2 = [T.get().tip, T.stars(), T.get().m.a.due - D];
+      // 레시피를 보면 팁은 절반, 별은 없고 다시 외우는 중
+      start(D0 + 3); $("#cafe-open").click(); $("#cafe-start").click(); const id = T.cur().c.id, t0 = T.get().tip;
+      $("#cafe-peek").click(); go1(); T.right(); $("#cafe-serve").click();
+      r.peek = [T.get().tip - t0, T.get().m[id].star, T.get().m[id].weak, T.get().m[id].seen === D, T.day().q.length, T.day().q[3].c.id === id];
+      go("home"); r.leave = [T.day(), $("#cafe-view").innerHTML];
+      // 다시 외울 메뉴가 가장 먼저 나온다
+      start(D0 + 3); r.weakFirst = T.orders(3)[0].id === id;
+      // 틀리면 별은 그대로, 같은 영업에서 한 번 더
+      start(D0 + 5); const s0 = T.stars(); $("#cafe-open").click(); cup1(true); const w = T.cur().c.id;
+      r.wrong = [T.stars() === s0, T.day().q.length, T.day().q[3].c.id === w, T.get().m[w].weak]; go1(); go("home");
+      // 메뉴 하나면 손님 둘, 둘이면 셋이고 같은 메뉴가 이어지지 않는다
+      data.cafe = {v: 1, tut: true}; bar([card("a")]); start(D0); $("#cafe-open").click(); r.one = T.day().q.length; go("home");
+      bar([card("a"), card("b")]); start(D0); r.two = [];
+      for(let i = 0; i < 30; i++){ const o = T.orders(3); r.two.push(o.length === 3 && o[0] !== o[1] && o[1] !== o[2]); }
+      r.two = r.two.every(Boolean);
+      // 정답을 고친 카드는 별은 두고 다시 외운다. 지운 카드의 기록은 버린다
+      data.cafe = {v: 1, tut: true}; bar([card("a"), card("b")]); start(D0); play();
+      const e = card("a"); e.steps[1].t = 5; bar([e]); start(D0 + 1);
+      r.edit = [T.get().m.a.star, T.get().m.a.weak, Object.keys(T.get().m).join("")];
+      // 기기 시계를 앞으로 돌렸다 되돌려도 별을 못 받는 일이 없다
+      T.get().m.a.got = D0 + 900; T.get().m.a.due = D0 + 900; T.home(); r.clock = [T.get().m.a.got, T.get().m.a.due - D];
+
+      // 키우기: 별이 모자라면 이사 못 하고, 사면 팁이 줄고 메뉴판이 넓어진다. 앞치마는 하나만
+      const m = {}; ["a", "b", "c", "d"].forEach(k => { m[k] = {on: true, star: 3}; });
+      data.cafe = {v: 1, tut: true, tip: 400, m: m}; bar([card("a"), card("b"), card("c"), card("d")]); start(D0);
+      r.slots = Object.keys(T.get().m).filter(k => T.get().m[k].on).length;
+      $("#cafe-toShop").click(); const btn = i => document.querySelector('#cafe-view [data-i="' + i + '"]');
+      r.need = btn(6).disabled; btn(2).click(); go1(); btn(6).click(); go1(); btn(0).click(); go1();
+      r.buy = [T.get().own.join(","), T.get().tip, $("#cafe-name").textContent];
+      document.querySelector('#cafe-view [data-tab="1"]').click(); btn(3).click(); btn(4).click(); btn(0).click();
+      r.deco = [T.get().deco.join(","), T.get().tip];
+      $("#cafe-back").click(); $("#cafe-toMenu").click(); document.querySelector('[data-on="d"]').click(); $("#cafe-back").click(); $("#cafe-open").click();
+      r.big = [T.day().q.length, T.day().q.every(x => x.g.id !== "crow")];
+      const t1 = T.get().tip; cup1(); r.bonus = T.get().tip - t1; go1();
+      // 글자는 16px 이상, 옆으로 넘치지 않는다
+      T.home();
+      r.small = Array.from(document.querySelectorAll("#s-cafe *")).filter(el => el.offsetParent && !el.classList.contains("betatag") && Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 16).map(el => el.textContent);
+      r.wide = $("#cafe-view").scrollWidth > $("#cafe-view").clientWidth;
+
+      // 백업: 따라가고, 카페가 없던 백업이면 지금 것을 둔다. 전체 삭제에도 남고, 레시피 보내기에는 안 실린다
+      go("home"); const same = () => JSON.stringify(cleanCafeCfg(data.cafe)), now = same(), bk = JSON.parse(backupJSON());
+      data.cafe = undefined; applyBackup(JSON.stringify(bk), true); r.restore = same() === now;
+      delete bk.data.cafe; applyBackup(JSON.stringify(bk), true); r.restoreOld = same() === now;
+      r.pack = Object.keys(recipePack(data.drinks.slice(0, 1).map(d => d.id))).indexOf("cafe") < 0;
+      renderSettings(); $("#wipeAll").click(); $("#dlgYes").click(); r.wipe = same() === now;
+      T.setDay(null);
+      window.__amgijwiNative = undefined; delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
+      data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); go("home");
+      return r;
+    });
+    page.off("pageerror", onErr);
+    eq("카페 백업 거르기: 모르는 물건 · 골목 없는 광장 · 앞치마 둘 · 넘치는 값", r.clean, [undefined, undefined,
+      {v: 1, tut: true, tip: 0, seq: 0, day: 2, m: {a: {on: true, star: 3, lv: 6, due: 7, got: 0, seen: 0, last: 0, weak: false, sig: 5}}, own: ["syrup", "d-apr1", "d-apr2"], deco: ["d-apr1"]}]);
+    eq("카페: 처음이면 설명부터", r.tut, [true, true]);
+    eq("카페 설명: 예시 한 잔 · 도구 17개 · 레시피 버튼 없음", r.tutMake, ["예시 아메리카노", 17, false]);
+    eq("카페 설명 뒤: 팁은 없고, 내 음료가 없으면 만들기로", r.tutEnd, [true, 0, true, true]);
+    eq("내 음료 만들기는 바 연습의 만들기로", r.mk, [true, "make"]);
+    eq("노점 메뉴판은 세 칸까지 저절로 올린다", r.board, "abc");
+    eq("첫 영업: 손님 셋이 서로 다른 메뉴를", r.first, [3, 3]);
+    eq("첫 잔: 팁 10 · 별 하나 · 일찍 마감 버튼", r.tip1, [10, 1, true]);
+    eq("첫날 마감: 팁 30 · 별 3", r.day1, [30, 3, 1, null]);
+    eq("같은 날 다시 열면 팁만 받고 별은 그대로", r.same, [60, 3]);
+    eq("다음 날: 기억해서 팁 +3 · 둘째 별 · 이틀 뒤 확인", r.day2, [99, 6, 2]);
+    eq("레시피를 보면 팁 절반 · 별 그대로 · 같은 영업에서 한 번 더", r.peek, [5, 2, true, true, 4, true]);
+    eq("다른 화면으로 가면 영업을 접는다", r.leave, [null, ""]);
+    ok("다시 외울 메뉴가 가장 먼저", r.weakFirst);
+    eq("틀리면 별은 줄지 않고 한 번 더 주문", r.wrong, [true, 4, true, true]);
+    eq("메뉴 하나면 손님 둘", r.one, 2);
+    ok("메뉴 둘이면 손님 셋, 같은 메뉴가 이어지지 않는다", r.two);
+    eq("정답을 고치면 별은 두고 다시 외운다 · 지운 음료의 기록은 버린다", r.edit, [1, true, "a"]);
+    eq("시계를 되돌리면 앞날의 기록을 바로잡는다", r.clock, [0, 30]);
+    eq("백업에서 메뉴판이 넘쳐 오면 칸에 맞춘다", r.slots, 3);
+    ok("골목 카페 전에는 광장으로 못 간다", r.need);
+    eq("이사 두 번과 시럽 선반: 팁 400 - 40 - 150 - 15", r.buy, ["st2,st3,syrup", 195, "쥐돌이 광장 카페"]);
+    eq("꾸미기: 앞치마는 하나만, 깃발 줄은 같이", r.deco, ["d-apr2,d-flag", 45]);
+    eq("광장 카페: 손님 일곱, 까룩이는 손님으로 오지 않는다", r.big, [7, true]);
+    eq("별이 다 찬 메뉴도 확인할 날이면 +3, 시럽 선반 +2", r.bonus, 15);
+    eq("도트 글꼴 16px 이상(카페)", r.small, []);
+    ok("카페가 옆으로 넘치지 않는다", !r.wide);
+    ok("백업 복원: 카페가 따라온다", r.restore);
+    ok("카페가 없던 백업이면 지금 카페를 둔다", r.restoreOld);
+    ok("레시피 보내기에는 카페가 안 실린다", r.pack);
+    ok("전체 삭제에도 카페는 남는다", r.wipe);
+    eq("카페 검사 중 스크립트 오류 없음", errs, []);
   }
 
   await browser.close();

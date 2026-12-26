@@ -137,7 +137,8 @@ function openModeSheet(customPool, scopeLabel){
     </div>
     ${opt("flip",icon("flip"),"카드 뒤집기","이름 보고 재료를 통째로 떠올리기")}
     ${opt("blank",icon("pencil"),"빈칸 채우기","용량만 가리고 하나씩 확인하기")}
-    ${opt("bar",icon("cup"),"바 연습 <i class=\"betatag\">베타</i>","바에서 직접 만들어 정답을 적고 연습하기")}`;
+    ${opt("bar",icon("cup"),"바 연습 <i class=\"betatag\">베타</i>","바에서 직접 만들어 정답을 적고 연습하기")}
+    ${opt("cafe",icon("coffee"),"쥐돌이 카페 <i class=\"betatag\">베타</i>","내 음료로 주문받고 가게 키우기")}`;
   $("#mask").classList.add("on"); $("#sheet").classList.add("on");
   const pick = $("#pickBtn");
   if(pick) pick.addEventListener("click", ()=>openPickSheet(pool, scope));
@@ -145,6 +146,7 @@ function openModeSheet(customPool, scopeLabel){
     b.addEventListener("click", ()=>{
       /* 바 연습(베타 · bar.js)은 카드 학습이 아니라 "지난번" 방식으로 적지 않는다 */
       if(b.dataset.mode === "bar"){ closeSheet(); setTimeout(()=>openBar(pool), 180); return; }
+      if(b.dataset.mode === "cafe"){ closeSheet(); setTimeout(openCafe, 180); return; }     // 카페 놀이(cafe.js)도 마찬가지
       data.mode = b.dataset.mode; persist();
       closeSheet();
       setTimeout(()=>startSession(custom), 180);
