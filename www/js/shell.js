@@ -49,6 +49,7 @@ function go(name){
   setTimeout(themeFxSync, 0);   // 홈이면 테마 움직임을 켜고, 아니면 멈춘다 (themefx.js)
   if(name !== "result"){ stopEat(); stopCaw(); }
   if(name !== "bar") barLeave();          // 바 연습에서 나가면 붓던 것 · 추출 시계를 멈춘다 (bar.js)
+  if(name !== "cafe") cafeLeave();        // 카페에서 나가면 하던 영업을 접는다 (cafe.js)
   if(name !== "home"){ stopSip(); stopPanic(); }
   if(name !== "list" && state.selMode) exitSel();
   document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
