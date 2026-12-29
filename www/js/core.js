@@ -6,6 +6,10 @@
    앱은 문서가 뜨기 전에 같은 클래스를 붙여 두지만(WebAppViewController), 여기서도 한 번 더 붙인다 */
 if(window.__amgijwiNative === true) document.documentElement.classList.add("dot");
 function isDot(){ return document.documentElement.classList.contains("dot"); }
+/* 쥐돌이 카페(cafe.js)로 들어가는 곳을 보일지. 더 해 보고 내려고 1.5.9 에서는 숨겼다.
+   화면 · 저장(data.cafe) · 백업은 그대로라 true 로 바꾸면 하던 가게를 이어서 한다. 켤 때 news.js 에 카페 소식도 넣는다 */
+let CAFE_ON = false;
+function cafeOn(){ return CAFE_ON && isDot(); }      // 도트 화면(앱)에만
 /* 도트 화면(앱)은 카페 말투다. 메뉴는 "잔" 으로 센다. 웹은 원래 말 그대로 둔다.
    백업·저장·삭제처럼 데이터 안전에 걸린 말과 탭 이름은 바꾸지 않는다 */
 function cafeSay(web, cafe){ return isDot() ? cafe : web; }

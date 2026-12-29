@@ -5476,7 +5476,7 @@ async function dodgeGiftDays(browser){
       [100, "000,000,000,000", 0], [100, "000,000,000,000", 0], [92, "000,200,000,000", 0], [92, "000,000,000,002", 0], [75, "000,000,000,222", 0], [95, "000,000,000,000", 1], [92, "000,010,000,010", 0], [92, "000,200,000,000", 0]]);
     eq("만든 높이는 가까운 이름으로(±4%)", r.snap, ["1번 선", "가득", null, "8부"]);
     eq("선 맞추기 여유: ±5% 딱 맞음 · ±10% 아쉬움", r.judge, [true, true, "아쉬움", "다시 연습"]);
-    eq("학습 방식 시트에 바 연습(베타)", r.sheet, ["flip,blank,bar,cafe", true]);
+    eq("학습 방식 시트에 바 연습(베타)", r.sheet, ["flip,blank,bar", true]);
     eq("들어오면 내 음료 · 옛 정답과 내 도구는 지우고 · 예시 한 잔", r.open, [true, true, "list", true, true, 1, "예시", true]);
     eq("처음이면 안내 세 장, 끝까지 보면 다시 안 뜬다", r.guide, [true, 3, true, true]);
     eq("연습 시작: 예시 · 순서 다섯 줄 · 도구 17개 · 첫 도구가 반짝", r.prac, ["prac", "바닐라 라떼", true, 5, 17, true]);
@@ -5529,6 +5529,13 @@ async function dodgeGiftDays(browser){
       const card = (id, n) => ({id: id, name: n || "메뉴" + id, temp: "ICE", cup: "16oz", steps: [{k: "ice", f: 1, lab: "가득"}, {k: "syrup", i: "syrup.vanilla", t: 2, u: "펌프"}, {k: "shot", i: "shot.esp", t: 2, u: "샷"}]});
       const bar = l => { data.bar = cleanBarCfg({v: 2, cards: l, ings: []}); };
       const start = d => { D = d; T.setDay(d); openCafe(); };
+      // 들어가는 곳: 켜면 학습 방식 시트와 내 음료 화면에, 끄면(1.5.9) 어디에도 없고 호외도 카페를 말하지 않는다
+      const ways = async on => {
+        CAFE_ON = on; bar([card("a")]); openModeSheet(sampleDefs()); const s = !!document.querySelector('#sheetBody .row[data-mode="cafe"]'); closeSheet();
+        openBar(data.drinks); await wait(30); const b = $("#bar-lNew"), out = [s, !!$("#bar-lCafe"), !!b && b.offsetWidth >= $("#bar-list .bx-cards").offsetWidth - 1]; go("home"); return out;
+      };
+      r.off0 = [CAFE_ON, NEWS.some(n => /카페를 열었/.test(n.t))];
+      r.off = await ways(false); r.on = (await ways(true)).slice(0, 2);
       const go1 = () => document.querySelector("#cafe-sheetIn .cf-go").click();
       const cup1 = bad => { $("#cafe-start").click(); T.right(); if(bad) T.recs().splice(1, 2); $("#cafe-serve").click(); };
       const play = bad => { $("#cafe-open").click(); let g = 0; while(T.day() && g++ < 20){ cup1(bad); go1(); } return g; };
@@ -5625,10 +5632,13 @@ async function dodgeGiftDays(browser){
       T.setDay(null);
       window.__amgijwiNative = undefined; delete window.__amgijwiNative; document.documentElement.classList.remove("dot"); applyEnvText();
       data = JSON.parse(backup); data.closet = cleanCloset(data.closet); persist(); go("home");
-      openModeSheet(sampleDefs()); r.web = !document.querySelector('#sheetBody .row[data-mode="cafe"]') && !!document.querySelector('#sheetBody .row[data-mode="flip"]'); closeSheet();
+      openModeSheet(sampleDefs()); r.web = !document.querySelector('#sheetBody .row[data-mode="cafe"]') && !!document.querySelector('#sheetBody .row[data-mode="flip"]'); closeSheet(); CAFE_ON = false;
       return r;
     });
     page.off("pageerror", onErr);
+    eq("이번 버전은 카페를 숨긴다 · 호외에도 없다", r.off0, [false, false]);
+    eq("끄면 학습 방식 · 내 음료에 카페가 없고, 새 음료 버튼은 한 줄을 다 쓴다", r.off, [false, false, true]);
+    eq("켜면 두 곳에 다시 보인다", r.on, [true, true]);
     eq("카페 백업 거르기: 모르는 물건 · 골목 없는 광장 · 앞치마 둘 · 넘치는 값", r.clean, [undefined, undefined,
       {v: 1, tut: true, tip: 0, seq: 0, day: 2, m: {a: {on: true, star: 3, lv: 6, due: 7, got: 0, seen: 0, last: 0, weak: false, sig: 5}}, own: ["syrup", "d-apr1", "d-apr2"], deco: ["d-apr1"]}]);
     eq("카페: 처음이면 설명부터", r.tut, [true, true]);
