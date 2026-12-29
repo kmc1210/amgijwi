@@ -183,10 +183,13 @@ let bannerOn = false, bannerCovered = false, bannerPlaceT = null, bannerWatchT =
 function bannerWanted(){
   return $("#s-result").classList.contains("active") && window.__amgijwiBanner === true && adsOn() && !adFree();
 }
-/* hasad 를 붙인 채로 잰다. 내용 높이 + 위아래 여백이 자리를 뺀 높이 안에 들어가는가 */
+/* hasad 를 붙인 채로 잰다. 내용 높이 + 위아래 여백이 자리를 뺀 높이 안에 들어가는가.
+   펼친 Duo 처럼 두 칸이면 어느 칸이 더 길지 모르니, 보이는 것들의 맨 위와 맨 아래를 찾는다 */
 function bannerFits(){
-  const box = $("#s-result .result"), last = $("#homeBtn"), first = box.firstElementChild;
-  const need = last.offsetTop + last.offsetHeight - first.offsetTop + BANNER_TOP + BANNER_GAP;
+  const box = $("#s-result .result");
+  const seen = Array.from(box.querySelectorAll(".castrow, .resT > *, #resAd, #resAdMsg, .score, #homeBtn")).filter(e => e.offsetHeight > 0);
+  const top = Math.min(...seen.map(e => e.offsetTop)), bottom = Math.max(...seen.map(e => e.offsetTop + e.offsetHeight));
+  const need = bottom - top + BANNER_TOP + BANNER_GAP;
   return need <= box.clientHeight && box.clientWidth >= 320;
 }
 function bannerSync(){

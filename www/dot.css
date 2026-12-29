@@ -762,9 +762,9 @@ html.dot #s-result #resAdMsg{max-width:300px;margin:-6px auto 14px;font-size:13p
 html.dot #s-result #resAdMsg:empty{display:none;}
 /* 작은 화면(SE)에서는 광고 버튼까지 나오면 "홈으로"가 화면 밖으로 잘렸다. 넘치면 스크롤되게, 남으면 가운데에 */
 html.dot #s-result .result{position:relative;min-height:0;overflow-y:auto;justify-content:flex-start;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));}
-html.dot #s-result .result > *{flex-shrink:0;}
-html.dot #s-result .result > :first-child{margin-top:auto;}
-html.dot #s-result .result > :last-child{margin-bottom:auto;}
+html.dot #s-result .result :is(.resL, .resT, .resR) > *, html.dot #s-result .castrow{flex-shrink:0;}
+html.dot #s-result .castrow{margin-top:auto;}
+html.dot #s-result #homeBtn{margin-bottom:auto;}
 /* 맨 아래 배너 (ads.js). 버튼과 80px 넘게 떨어뜨리고, 그 자리는 줄 사이를 조금씩 좁혀 만든다 */
 html.dot #s-result.hasad .adslot{display:block;flex:none;text-align:center;padding-bottom:max(env(safe-area-inset-bottom,0px), 8px);}
 html.dot #s-result .adslot span{display:block;height:16px;line-height:14px;font-size:11px;letter-spacing:.1em;color:var(--d-t2);visibility:hidden;}
@@ -774,6 +774,43 @@ html.dot #s-result.hasad .result{padding-top:4px;padding-bottom:80px;gap:6px;}
 html.dot #s-result.hasad .score{margin:10px 0 14px;}
 html.dot #s-result.hasad .cgain{margin-bottom:8px;}
 html.dot #s-result.hasad #homeBtn{margin-top:2px !important;}
+/* 접은 Duo(466×678): 폭은 넉넉한데 세로가 짧다. 쥐돌이 옆에 글을 두고 버튼 둘을 나란히 놓아 내리지 않고 다 보이게,
+   배너 자리도 나게 한다. 오른쪽 위는 카메라 · 시계 자리라 글을 가운데 294px 안에 둔다.
+   (.screen 을 붙인 것은 위의 .hasad 규칙보다 앞서게 하려는 것) */
+@media (min-width:420px) and (max-width:600px) and (min-height:600px) and (max-height:720px){
+  html.dot #s-result.screen .result{display:grid;grid-template-columns:repeat(2,146px);justify-content:center;align-content:center;align-content:safe center;column-gap:8px;row-gap:0;padding-top:4px;}
+  html.dot #s-result.screen :is(.resL, .resR) > *{margin-top:0;margin-bottom:0;}
+  html.dot #s-result.screen .resL > *, html.dot #s-result.screen .score{grid-column:1 / -1;}
+  html.dot #s-result.screen .resH{display:flex;align-items:center;justify-content:center;gap:14px;width:294px;min-height:120px;margin:0 0 14px;justify-self:center;}
+  html.dot #s-result.screen .castrow{flex:none;gap:4px;margin:0;}
+  html.dot #s-result.screen .resT{display:block;flex:0 1 auto;min-width:0;text-align:left;word-break:keep-all;}
+  html.dot #s-result.screen .resT h2{margin:0 0 6px;font-size:30px;white-space:nowrap;}
+  html.dot #s-result.screen .resT p{font-size:13.5px;line-height:1.5;}
+  html.dot #s-result.screen .resH.two{gap:12px;}
+  html.dot #s-result.screen .resH.two .eatbox{width:74px;height:106px;}
+  html.dot #s-result.screen .resH.two .crowbox{width:52px;height:75px;}
+  html.dot #s-result.screen .resH.two h2{font-size:26px;}
+  html.dot #s-result.screen .resH.two p{font-size:12.5px;line-height:1.45;}
+  html.dot #s-result.screen .cgain{margin:0 0 10px;}
+  html.dot #s-result.screen .resad{margin:0 auto;}
+  html.dot #s-result.screen #resAdMsg{margin:8px auto 0;}
+  html.dot #s-result.screen .score{justify-content:center;margin:18px 0 20px;}
+  html.dot #s-result.screen .resR .cta{width:140px;margin:0 3px;padding-left:0;padding-right:0;font-size:16px;}
+  html.dot #s-result.screen #homeBtn{grid-column:1 / -1;justify-self:center;margin-top:12px !important;}
+}
+/* 펼친 Duo · 아이패드 가로: 왼쪽은 쥐돌이와 치즈, 오른쪽은 점수와 버튼. 배너는 가운데 아래 */
+@media (min-width:760px) and (min-height:600px) and (min-aspect-ratio:5/4){
+  html.dot #s-result.screen .result{display:grid;grid-template-columns:repeat(2,306px);justify-content:center;align-content:center;align-content:safe center;align-items:center;column-gap:60px;padding-top:4px;max-width:none;}
+  html.dot #s-result.screen :is(.resL, .resR){display:flex;flex-direction:column;align-items:center;gap:6px;}
+  html.dot #s-result.screen .castrow{margin-top:0;}
+  html.dot #s-result.screen .eatbox{width:112px;height:160px;}
+  html.dot #s-result.screen .crowbox{width:83px;height:120px;}
+  html.dot #s-result.screen .cgain{margin:10px 0 8px;}
+  html.dot #s-result.screen .resad{margin-bottom:0;}
+  html.dot #s-result.screen #resAdMsg{margin:4px auto 0;}
+  html.dot #s-result.screen .score{margin:0 0 22px;}
+  html.dot #s-result.screen #homeBtn{margin-bottom:0;}
+}
 html.dot #closetCard{padding:0;}
 html.dot .closetrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--d-t1);padding:14px 16px;text-align:left;}
 html.dot .closetrow .cm{width:42px;height:60px;flex:0 0 auto;image-rendering:pixelated;}
