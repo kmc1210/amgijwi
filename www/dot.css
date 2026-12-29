@@ -786,11 +786,11 @@ html.dot #s-result.hasad #homeBtn{margin-top:2px !important;}
   html.dot #s-result.screen .resT{display:block;flex:0 1 auto;min-width:0;text-align:left;word-break:keep-all;}
   html.dot #s-result.screen .resT h2{margin:0 0 6px;font-size:30px;white-space:nowrap;}
   html.dot #s-result.screen .resT p{font-size:13.5px;line-height:1.5;}
-  html.dot #s-result.screen .resH.two{gap:12px;}
-  html.dot #s-result.screen .resH.two .eatbox{width:74px;height:106px;}
-  html.dot #s-result.screen .resH.two .crowbox{width:52px;height:75px;}
-  html.dot #s-result.screen .resH.two h2{font-size:26px;}
-  html.dot #s-result.screen .resH.two p{font-size:12.5px;line-height:1.45;}
+  html.dot #s-result.screen .resH.withcrow{gap:12px;}
+  html.dot #s-result.screen .resH.withcrow .eatbox{width:74px;height:106px;}
+  html.dot #s-result.screen .resH.withcrow .crowbox{width:52px;height:75px;}
+  html.dot #s-result.screen .resH.withcrow h2{font-size:26px;}
+  html.dot #s-result.screen .resH.withcrow p{font-size:12.5px;line-height:1.45;}
   html.dot #s-result.screen .cgain{margin:0 0 10px;}
   html.dot #s-result.screen .resad{margin:0 auto;}
   html.dot #s-result.screen #resAdMsg{margin:8px auto 0;}

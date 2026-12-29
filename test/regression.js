@@ -3126,10 +3126,18 @@ async function dodgeGiftDays(browser){
           innerWidth < 600 ? Math.abs(a.top - c.top) < 4 && rect($("#resTitle")).left > m.right : a.left > innerWidth / 2 && m.right < innerWidth / 2];
       }, again)));
     }
+    // 보통 아이폰에서는 묶음이 없는 셈이다: 까룩이가 나와도 제목이 쥐돌이 바로 아래 가운데에 온다
+    await page.setViewportSize({ width:390, height:844 });
+    const plain = await page.evaluate(() => [0, 3].map(again => {
+      startSession(liveDrinks().slice(0, 3)); state.stat = { ok:3 - again, again, total:3 }; finish(); stopEat(); stopCaw(); clearTimeout(reviewT);
+      const c = $("#s-result .castrow"), t = $("#resTitle").getBoundingClientRect();
+      return [c.offsetHeight, $("#resTitle").offsetTop - c.offsetTop - c.offsetHeight, Math.round(t.left + t.width / 2)];
+    }));
     await page.evaluate(() => __undo());
     await page.setViewportSize(size);
     eq("Duo 결과 화면: 배너가 뜨고 · 넘치지 않고 · 버튼과 80px 넘게 떨어지고 · 글이 카메라 자리를 피하고 · 나란히 놓인다", duo,
       [["접음", 0], ["접음", 3], ["펼침", 0], ["펼침", 3]].map(k => k.concat([true, true, true, true, true, true])));
+    eq("보통 아이폰 결과 화면은 까룩이가 나와도 쥐돌이 · 제목 자리가 같다", [plain[1], plain[0][0], plain[0][2]], [plain[0], 122, 195]);
     eq("배너 단위가 꺼진 빌드에는 배너 자리도 부탁도 없다", r.unitOff, [false, ""]);
     eq("배너는 결과 화면이 뜨고 2초 뒤에 부탁한다(자리는 먼저 비운다)", [r.waitMs, r.early], [2000, [true, ""]]);
     eq("홈 · 옷장에서는 배너를 부탁하지 않는다", r.elsewhere, "");
