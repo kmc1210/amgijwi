@@ -809,7 +809,7 @@ function renderList(){
   const list = allCards();
   if(!selId || !cardById(selId)) selId = list[0].id;
   const sel = cardById(selId);
-  const r = recipeOf(sel.rid);
+  const r = recipeOf(sel.rid), add = '<button class="bx-btn ghost bx-addrow bx-new" id="bar-lNew">+ 새 음료 만들기</button>';
   B("list").innerHTML = '<div class="bx-sel"><div class="bx-scup">' + cardCup(sel) + '</div><div class="bx-sinfo"><div class="bx-rn">' + esc(sel.name) + '</div>' +
       '<div class="bx-rt">' + (sel.ex ? '<span class="bx-chip fix">예시</span>' : '') + (sel.temp ? '<span class="bx-chip">' + esc(sel.temp) + '</span>' : '') + '<span class="bx-chip">' + esc(sel.cup) + '</span><span class="bx-chip">단계 ' + sel.steps.length + '</span></div>' +
       '<div class="bx-sm">' + (r ? "참고 레시피 · " + esc(r.name) + "<br>" : "") + (sel.ex ? "저장되지 않는 예시예요. 다듬어 저장하면 내 음료가 돼요." : sel.best != null ? "최고 " + sel.best + "점 · 연습 " + (sel.n || 0) + "번" : "아직 연습 안 했어요") + '</div></div></div>' +
@@ -817,7 +817,7 @@ function renderList(){
     '<div class="bx-cbtns"><button class="bx-btn" id="bar-lPrac">연습하기 (' + (mode === "see" ? "보며" : "외워서") + ')</button><div class="bx-row bx-two"><button class="bx-btn ghost" id="bar-lFix">단계 다듬기</button>' + (sel.ex ? "" : '<button class="bx-btn ghost bx-del" id="bar-lDel">' + (delArm === sel.id ? "한 번 더 누르면 지워요" : "지우기") + '</button>') + '</div></div>' +
     '<div class="bx-lab2">음료 카드</div><ul class="bx-cards">' + list.map(c=>'<li><button class="bx-card' + (c.id === selId ? " on" : "") + '" data-id="' + esc(c.id) + '"><span class="bx-mcup">' + cardCup(c) + '</span><span class="bx-cw"><b>' + esc(c.name) + '</b><small>' + esc([c.ex ? "예시" : "", c.temp, c.cup, "단계 " + c.steps.length].filter(Boolean).join(" · ")) + '</small></span><span class="bx-tag' + (c.best == null ? "" : " ok") + '">' + (c.ex ? "예시" : c.best == null ? "아직" : c.best + "점") + '</span></button></li>').join("") + '</ul>' +
     (cards().length ? "" : '<p class="bx-empty">아직 내 음료가 없어요. 아래 "새 음료 만들기"로 바에서 직접 만들어 정답을 적어요.</p>') +
-    '<div class="bx-row"><button class="bx-btn ghost bx-addrow bx-new" id="bar-lNew">+ 새 음료 만들기</button>' + (cards().length && isDot() ? '<button class="bx-btn ghost" id="bar-lCafe">쥐돌이 카페로</button>' : "") + '</div>';
+    (cards().length && cafeOn() ? '<div class="bx-row">' + add + '<button class="bx-btn ghost" id="bar-lCafe">쥐돌이 카페로</button></div>' : add);
   B("list").querySelectorAll(".bx-card").forEach(b=>{ b.onclick = ()=>{ selId = b.dataset.id; delArm = null; haptic("selection"); renderList(); }; });
   B("lPrac").onclick = ()=>startPrac(sel);
   B("lFix").onclick = ()=>openTidyFromCard(sel);
